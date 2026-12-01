@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANENG 9002 Parlante</title>
+<style>
+  body {
+    background-color: #000000;
+    color: #FFFF00;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 95vh;
+  }
+  button {
+    width: 100%;
+    padding: 24px 12px;
+    font-size: 28px;
+    font-weight: bold;
+    border-radius: 16px;
+    border: 4px solid #FFFFFF;
+    margin: 10px 0;
+    cursor: pointer;
+  }
+  #btnConnect {
+    background-color: #0055FF;
+    color: #FFFFFF;
+  }
+  #btnSpeak {
+    background-color: #008800;
+    color: #FFFFFF;
+  }
+  #display {
+    background-color: #111111;
+    border: 4px solid #FFFF00;
+    border-radius: 20px;
+    padding: 24px 10px;
+    margin: 16px 0;
+  }
+  #valore {
+    font-size: 72px;
+    font-weight: bold;
+    color: #00FF00;
+    word-break: break-all;
+  }
+  #unita {
+    font-size: 42px;
+    font-weight: bold;
+    color: #FFFF00;
+    margin-top: 10px;
+  }
+  #stato {
+    font-size: 22px;
+    color: #FFFFFF;
+    margin-top: 8px;
+  }
+  .controlli {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 24px;
+    color: #FFFFFF;
+  }
+  select, input[type="range"] {
+    width: 100%;
+    height: 48px;
+    font-size: 24px;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+  <button id="btnConnect" onclick="connetti()">COLLEGA ANENG 9002</button>
+  <div id="stato">Pronto. Tieni premuto SEL/BT sul tester.</div>
+
+  <div id="display">
+    <div id="valore">---</div>
+    <div id="unita">ATTESA</div>
+  </div>
+
+  <button id="btnSpeak" onclick="toggleVoce()">VOCE AUTOMATICA: ATTIVA</button>
+
+  <div class="controlli">
+    <label>Velocità voce: <span id="lblVel">1.0</span>
+      <input type="range" id="velocita" min="0.6" max="1.6" step="0.1" value="1.0" oninput="document.getElementById('lblVel').innerText=this.value">
+    </label>
+    <label>Intervallo lettura:
+      <select id="intervallo">
+        <option value="1500">Ogni 1,5 secondi</option>
+        <option value="2500" selected>Ogni 2,5 secondi</option>
+        <option value="4000">Ogni 4 secondi</option>
+      </select>
+    </label>
+  </div>
+
+<script>
+let voceAttiva = true;
+let ultimaLettura = "";
+let ultimoTempo = 0;
+
+// Mappa segmenti 7-segmenti invertiti per ANENG 9002 (0 = acceso, 1 = spento)
+const CIFRE = {
+  0x05: "0", 0x5F: "1", 0x26: "2", 0x0E: "3", 0x58: "4",
+  0x8A: "5", 0x82: "6", 0x1F: "7", 0x02: "8", 0x0A: "9",
+  0xE7: "L", 0xFF: ""
+};
+
+function parla(testo, forza = false) {
+  if (!voceAttiva && !forza) return;
+  window.speechSynthesis.cancel();
+  const msg = new SpeechSynthesisUtterance(testo);
+  msg.lang = "it-IT";
+  msg.rate = parseFloat(document.getElementById("velocita").value);
+  window.speechSynthesis.speak(msg);
+}
+
+function toggleVoce() {
+  voceAttiva = !voceAttiva;
+  const btn = document.getElementById("btnSpeak");
+  if (voceAttiva) {
+    btn.innerText = "VOCE AUTOMATICA: ATTIVA";
+    btn.style.backgroundColor = "#008800";
+    parla("Voce attivata", true);
+  } else {
+    btn.innerText = "VOCE AUTOMATICA: SPENTA";
+    btn.style.backgroundColor = "#AA0000";
+    window.speechSynthesis.cancel();
+  }
+}
+
+function decodificaPacchetto(dataView) {
+  if (dataView.byteLength < 11) return;
+  const b = [];
+  for (let i = 0; i < dataView.byteLength; i++) b.push(dataView.getUint8(i));
+
+  // Decodifica segni e cifre dai byte 3..7 (protocollo standard F9788 / AN9002)
+  const neg = ((b[3] & 0x02) === 0) ? "-" : "";
+  const d1 = CIFRE[b[3] | 0x02] ?? "";
+  const p1 = ((b[4] & 0x02) === 0) ? "," : "";
+  const d2 = CIFRE[b[4] | 0x02] ?? "";
+  const p2 = ((b[5] & 0x02) === 0) ? "," : "";
+  const d3 = CIFRE[b[5] | 0x02] ?? "";
+  const p3 = ((b[6] & 0x02) === 0) ? "," : "";
+  const d4 = CIFRE[b[6] | 0x02] ?? "";
+
+  let numero = (neg + d1 + p1 + d2 + p2 + d3 + p3 + d4).trim();
+  if (!numero || numero === "-") numero = "---";
+
+  // Unità di misura dai byte 7..9
+  let unitaTesto = "";
+  let unitaVoce = "";
+  const u1 = b[7], u2 = b[8], u3 = b[9];
+
+  if ((u2 & 0x20) === 0) { unitaTesto += "m"; unitaVoce += "milli "; }
+  if ((u2 & 0x80) === 0) { unitaTesto += "µ"; unitaVoce += "micro "; }
+  if ((u2 & 0x08) === 0) { unitaTesto += "n"; unitaVoce += "nano "; }
+  if ((u2 & 0x02) === 0) { unitaTesto += "k"; unitaVoce += "kilo "; }
+  if ((u2 & 0x04) === 0) { unitaTesto += "M"; unitaVoce += "mega "; }
+
+  if ((u3 & 0x08) === 0) { unitaTesto += "V"; unitaVoce += "Volt"; }
+  else if ((u3 & 0x04) === 0) { unitaTesto += "A"; unitaVoce += "Ampere"; }
+  else if ((u3 & 0x02) === 0) { unitaTesto += "Ω"; unitaVoce += "Ohm"; }
+  else if ((u3 & 0x40) === 0) { unitaTesto += "F"; unitaVoce += "Farad"; }
+  else if ((u3 & 0x80) === 0) { unitaTesto += "Hz"; unitaVoce += "Hertz"; }
+  else if ((u3 & 0x10) === 0) { unitaTesto += "°C"; unitaVoce += "gradi Celsius"; }
+  else if ((u3 & 0x20) === 0) { unitaTesto += "°F"; unitaVoce += "gradi Fahrenheit"; }
+
+  if ((u1 & 0x08) === 0) { unitaTesto += " AC"; unitaVoce += " alternata"; }
+  if ((u1 & 0x10) === 0) { unitaTesto += " DC"; unitaVoce += " continua"; }
+  if ((u3 & 0x01) === 0) { unitaTesto = "Continuità"; unitaVoce = "Continuità"; }
+
+  document.getElementById("valore").innerText = numero;
+  document.getElementById("unita").innerText = unitaTesto || "MISURA";
+
+  const adesso = Date.now();
+  const pausa = parseInt(document.getElementById("intervallo").value);
+  const frase = (numero.includes("L")) ? "Fuori scala" : `${numero} ${unitaVoce}`;
+
+  if (adesso - ultimoTempo >= pausa && frase !== "--- ") {
+    ultimoTempo = adesso;
+    ultimaLettura = frase;
+    parla(frase);
+  }
+}
+
+async function connetti() {
+  try {
+    document.getElementById("stato").innerText = "Ricerca multimetro...";
+    parla("Ricerca multimetro in corso", true);
+
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [0xfff0, "0000fff0-0000-1000-8000-00805f9b34fb"]
+    });
+
+    device.addEventListener("gattserverdisconnected", () => {
+      document.getElementById("stato").innerText = "Disconnesso";
+      parla("Multimetro disconnesso", true);
+    });
+
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(0xfff0);
+    const char = await service.getCharacteristic(0xfff4);
+
+    await char.startNotifications();
+    char.addEventListener("characteristicvaluechanged", (e) => {
+      decodificaPacchetto(e.target.value);
+    });
+
+    document.getElementById("stato").innerText = "CONNESSO: " + (device.name || "ANENG 9002");
+    parla("Multimetro collegato", true);
+  } catch (err) {
+    document.getElementById("stato").innerText = "Errore: " + err.message;
+    parla("Connessione non riuscita", true);
+  }
+}
+</script>
+</body>
+</html>
