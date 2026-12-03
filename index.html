@@ -178,7 +178,10 @@ function toggleVoce() {
 }
 
 const XOR_KEY = [0x41, 0x21, 0x73, 0x55, 0xA2, 0xC1, 0x32, 0x71, 0x66, 0xAA, 0x3B];
-const BIT_REV =;
+
+function rev4(n) {
+  return ((n & 1) << 3) | ((n & 2) << 1) | ((n & 4) >> 1) | ((n & 8) >> 3);
+}
 
 const CIFRE_7SEG = {
   0x00: "",
@@ -221,8 +224,8 @@ function decodificaPacchetto(dataView) {
   const raw = new Array(11);
   for (let i = 0; i < 11; i++) {
     const xored = dataView.getUint8(i) ^ XOR_KEY[i];
-    const msb = BIT_REV[xored & 0x0F] << 4;
-    const lsb = BIT_REV[(xored & 0xF0) >> 4];
+    const msb = rev4(xored & 0x0F) << 4;
+    const lsb = rev4((xored & 0xF0) >> 4);
     raw[i] = msb | lsb;
   }
 
