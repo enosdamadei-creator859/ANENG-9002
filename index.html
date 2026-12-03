@@ -92,7 +92,7 @@
   </div>
 
   <button id="btnSpeak" onclick="toggleVoce()">VOCE AUTOMATICA: ATTIVA</button>
-  <button id="btnTestVoce" onclick="parla('Prova voce italiana. 12,5 Volt continua.', true)">PROVA VOCE ITALIANA</button>
+  <button id="btnTestVoce" onclick="parla('Prova voce italiana. 14,4 Ohm.', true)">PROVA VOCE ITALIANA</button>
 
   <div class="controlli">
     <label>Voce selezionata:
@@ -177,7 +177,7 @@ function toggleVoce() {
   }
 }
 
-// Chiave XOR e tabella di inversione bit (LSB<->MSB) per ANENG AN9002 / DTM0660
+// Protocollo ufficiale ANENG AN9002 / DTM0660
 const XOR_KEY = [0x41, 0x21, 0x73, 0x55, 0xA2, 0xC1, 0x32, 0x71, 0x66, 0xAA, 0x3B];
 const BIT_REV = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
 
@@ -210,29 +210,40 @@ function decodificaCifra(byteVal, primaCifra = false) {
   return prefisso + ch;
 }
 
+function pulisciNumero(str) {
+  if (!str || str === "-") return "---";
+  if (str.includes("L")) return "OL";
+  // Rimuove gli zeri superflui all'inizio (es. "014,4" -> "14,4", mantenendo "0,14")
+  return str.replace(/^(-?)0+(?=\d)/, "$1");
+}
+
 function decodificaPacchetto(dataView) {
   if (dataView.byteLength < 11) return;
 
-  // 1. Applica XOR e rotazione bit per ottenere i segmenti reali
-  const d = new Array(11);
+  // 1. Applica XOR e inversione bit per ogni byte
+  const raw = new Array(11);
   for (let i = 0; i < 11; i++) {
     const xored = dataView.getUint8(i) ^ XOR_KEY[i];
     const msb = BIT_REV[xored & 0x0F] << 4;
     const lsb = BIT_REV[(xored & 0xF0) >> 4];
-    d[i] = msb | lsb;
+    raw[i] = msb | lsb;
   }
 
-  // 2. Ricostruisci il numero dai byte d[3], d[4], d[5], d[6] (o d[4]..d[7] a seconda dell'allineamento)
-  // Nel protocollo AN9002 standard: bit 28..59 corrispondono ai byte indice 3, 4, 5, 6 (dopo shift) oppure 4, 5, 6, 7
+  // 2. Allineamento corretto dei bit (spostamento di 4 bit / 1 nibble)
+  const d = new Array(11).fill(0);
+  for (let i = 4; i < 11; i++) {
+    d[i] = ((raw[i - 1] & 0x0F) << 4) | ((raw[i] & 0xF0) >> 4);
+  }
+
+  // 3. Decodifica delle 4 cifre del display (d[4]..d[7])
   const c1 = decodificaCifra(d[4], true);
   const c2 = decodificaCifra(d[5], false);
   const c3 = decodificaCifra(d[6], false);
   const c4 = decodificaCifra(d[7], false);
 
-  let numero = (c1 + c2 + c3 + c4).trim();
-  if (!numero || numero === "-") numero = "---";
+  const numero = pulisciNumero((c1 + c2 + c3 + c4).trim());
 
-  // 3. Decodifica prefissi e unità dai byte d[8], d[9], d[10]
+  // 4. Decodifica unità di misura e modalità (d[8]..d[10])
   const b8 = d[8];
   const b9 = d[9];
   const b10 = d[10];
@@ -244,56 +255,64 @@ function decodificaPacchetto(dataView) {
   let modoTesto = "";
   let modoVoce = "";
 
-  // Prefissi (nano, micro, milli, kilo, Mega)
-  if (b9 & 0x01) { prefissoTesto = "M"; prefissoVoce = "mega "; }
-  else if (b9 & 0x02) { prefissoTesto = "k"; prefissoVoce = "kilo "; }
-  else if ((b10 & 0x40) || (b10 & 0x01)) { prefissoTesto = "m"; prefissoVoce = "milli "; }
-  else if (b10 & 0x02) { prefissoTesto = "µ"; prefissoVoce = "micro "; }
-  else if (b9 & 0x80) { prefissoTesto = "n"; prefissoVoce = "nano "; }
+  const isContinuità = (b9 & 0x20) !== 0;
+  const isDiodo = (b8 & 0x10) !== 0;
 
-  // Grandezze principali
-  if (b9 & 0x04) {
+  if (isContinuità) {
     unitaTesto = "Ω";
     unitaVoce = "Ohm";
-  } else if (b10 & 0x80) {
-    unitaTesto = "V";
-    unitaVoce = "Volt";
-  } else if ((b10 & 0x10) || (b10 & 0x01) || (b10 & 0x02)) {
-    unitaTesto = "A";
-    unitaVoce = "Ampere";
-  } else if (b9 & 0x10) {
-    unitaTesto = "F";
-    unitaVoce = "Farad";
-  } else if (b9 & 0x08) {
-    unitaTesto = "Hz";
-    unitaVoce = "Hertz";
-  } else if (b8 & 0x20) {
-    unitaTesto = "°C";
-    unitaVoce = "gradi Celsius";
-  } else if (b8 & 0x40) {
-    unitaTesto = "°F";
-    unitaVoce = "gradi Fahrenheit";
-  } else if (b8 & 0x02) {
-    unitaTesto = "%";
-    unitaVoce = "per cento";
-  }
-
-  // Modalità speciali (Diodo, Continuità/Cicalino, AC, DC)
-  const isDiodo = (b8 & 0x10) !== 0;
-  const isBuzz = (b9 & 0x20) !== 0;
-
-  if (isBuzz && !isDiodo) {
     modoTesto = " Continuità";
     modoVoce = " Continuità";
   } else if (isDiodo) {
+    unitaTesto = "V";
+    unitaVoce = "Volt";
     modoTesto = " Diodo";
     modoVoce = " prova diodi";
-  } else if (b8 & 0x01) {
-    modoTesto = " AC";
-    modoVoce = " alternata";
-  } else if (unitaTesto === "V" || unitaTesto === "A") {
-    modoTesto = " DC";
-    modoVoce = " continua";
+  } else if (b9 & 0x04) {
+    // Resistenza (Ohm, kOhm, MOhm)
+    if (b9 & 0x01) { prefissoTesto = "M"; prefissoVoce = "mega "; }
+    else if (b9 & 0x02) { prefissoTesto = "k"; prefissoVoce = "kilo "; }
+    unitaTesto = "Ω";
+    unitaVoce = "Ohm";
+  } else if (b10 & 0x80) {
+    // Tensione (V, mV)
+    if (b10 & 0x40) { prefissoTesto = "m"; prefissoVoce = "milli "; }
+    unitaTesto = "V";
+    unitaVoce = "Volt";
+    if (b8 & 0x01) { modoTesto = " AC"; modoVoce = " alternata"; }
+    else { modoTesto = " DC"; modoVoce = " continua"; }
+  } else if ((b10 & 0x10) || (b10 & 0x01) || (b10 & 0x02)) {
+    // Corrente (A, mA, µA)
+    if (b10 & 0x01) { prefissoTesto = "m"; prefissoVoce = "milli "; }
+    else if (b10 & 0x02) { prefissoTesto = "µ"; prefissoVoce = "micro "; }
+    unitaTesto = "A";
+    unitaVoce = "Ampere";
+    if (b8 & 0x01) { modoTesto = " AC"; modoVoce = " alternata"; }
+    else { modoTesto = " DC"; modoVoce = " continua"; }
+  } else if ((b9 & 0x10) || (b9 & 0x40) || (b9 & 0x80)) {
+    // Capacità (F, µF, nF)
+    if (b9 & 0x40) { prefissoTesto = "µ"; prefissoVoce = "micro "; }
+    else if (b9 & 0x80) { prefissoTesto = "n"; prefissoVoce = "nano "; }
+    unitaTesto = "F";
+    unitaVoce = "Farad";
+  } else if (b9 & 0x08) {
+    // Frequenza (Hz, kHz, MHz)
+    if (b9 & 0x01) { prefissoTesto = "M"; prefissoVoce = "mega "; }
+    else if (b9 & 0x02) { prefissoTesto = "k"; prefissoVoce = "kilo "; }
+    unitaTesto = "Hz";
+    unitaVoce = "Hertz";
+  } else if (b8 & 0x02) {
+    // Duty cycle (%)
+    unitaTesto = "%";
+    unitaVoce = "per cento";
+  } else if (b8 & 0x20) {
+    // Temperatura °C
+    unitaTesto = "°C";
+    unitaVoce = "gradi Celsius";
+  } else if (b8 & 0x40) {
+    // Temperatura °F
+    unitaTesto = "°F";
+    unitaVoce = "gradi Fahrenheit";
   }
 
   const displayUnita = (prefissoTesto + unitaTesto + modoTesto).trim() || "MISURA";
@@ -308,8 +327,8 @@ function decodificaPacchetto(dataView) {
   if (adesso - ultimoTempo >= pausa && numero !== "---") {
     ultimoTempo = adesso;
     let frase = "";
-    if (numero.includes("L")) {
-      frase = isBuzz ? "Circuito aperto" : `Fuori scala ${voceUnita}`;
+    if (numero === "OL") {
+      frase = isContinuità ? "Circuito aperto" : `Fuori scala ${voceUnita}`;
     } else {
       frase = `${numero} ${voceUnita}`;
     }
@@ -335,20 +354,3 @@ async function connetti() {
 
     const server = await device.gatt.connect();
     const service = await server.getPrimaryService(0xfff0);
-    const char = await service.getCharacteristic(0xfff4);
-
-    await char.startNotifications();
-    char.addEventListener("characteristicvaluechanged", (e) => {
-      decodificaPacchetto(e.target.value);
-    });
-
-    document.getElementById("stato").innerText = "CONNESSO: " + (device.name || "ANENG 9002");
-    parla("Multimetro collegato", true);
-  } catch (err) {
-    document.getElementById("stato").innerText = "Errore: " + err.message;
-    parla("Connessione non riuscita", true);
-  }
-}
-</script>
-</body>
-</html>
