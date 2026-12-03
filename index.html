@@ -19,12 +19,12 @@
   }
   button {
     width: 100%;
-    padding: 24px 12px;
-    font-size: 28px;
+    padding: 22px 12px;
+    font-size: 26px;
     font-weight: bold;
     border-radius: 16px;
     border: 4px solid #FFFFFF;
-    margin: 10px 0;
+    margin: 8px 0;
     cursor: pointer;
   }
   #btnConnect {
@@ -35,12 +35,18 @@
     background-color: #008800;
     color: #FFFFFF;
   }
+  #btnTestVoce {
+    background-color: #444444;
+    color: #FFFF00;
+    font-size: 22px;
+    padding: 16px 12px;
+  }
   #display {
     background-color: #111111;
     border: 4px solid #FFFF00;
     border-radius: 20px;
     padding: 24px 10px;
-    margin: 16px 0;
+    margin: 14px 0;
   }
   #valore {
     font-size: 72px;
@@ -62,14 +68,15 @@
   .controlli {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    font-size: 24px;
+    gap: 14px;
+    font-size: 22px;
     color: #FFFFFF;
+    margin-top: 10px;
   }
   select, input[type="range"] {
     width: 100%;
     height: 48px;
-    font-size: 24px;
+    font-size: 22px;
     margin-top: 6px;
   }
 </style>
@@ -85,8 +92,12 @@
   </div>
 
   <button id="btnSpeak" onclick="toggleVoce()">VOCE AUTOMATICA: ATTIVA</button>
+  <button id="btnTestVoce" onclick="parla('Prova voce italiana. 12,5 Volt continua.', true)">PROVA VOCE ITALIANA</button>
 
   <div class="controlli">
+    <label>Voce selezionata:
+      <select id="selettoreVoce"></select>
+    </label>
     <label>Velocità voce: <span id="lblVel">1.0</span>
       <input type="range" id="velocita" min="0.6" max="1.6" step="0.1" value="1.0" oninput="document.getElementById('lblVel').innerText=this.value">
     </label>
@@ -101,22 +112,54 @@
 
 <script>
 let voceAttiva = true;
-let ultimaLettura = "";
 let ultimoTempo = 0;
+let elencoVoci = [];
 
-// Mappa segmenti 7-segmenti invertiti per ANENG 9002 (0 = acceso, 1 = spento)
-const CIFRE = {
-  0x05: "0", 0x5F: "1", 0x26: "2", 0x0E: "3", 0x58: "4",
-  0x8A: "5", 0x82: "6", 0x1F: "7", 0x02: "8", 0x0A: "9",
-  0xE7: "L", 0xFF: ""
-};
+function caricaVoci() {
+  const vociDisponibili = window.speechSynthesis.getVoices();
+  if (!vociDisponibili.length) return;
+
+  const select = document.getElementById("selettoreVoce");
+  const vocePrecedente = select.value;
+  select.innerHTML = "";
+
+  const vociItaliane = vociDisponibili.filter(v => v.lang.toLowerCase().includes("it"));
+  const listaFinale = vociItaliane.length > 0 ? vociItaliane : vociDisponibili;
+  elencoVoci = listaFinale;
+
+  listaFinale.forEach((voce, index) => {
+    const opt = document.createElement("option");
+    opt.value = index;
+    opt.textContent = `${voce.name} (${voce.lang})`;
+    select.appendChild(opt);
+  });
+
+  if (vocePrecedente && select.options[vocePrecedente]) {
+    select.value = vocePrecedente;
+  }
+}
+
+window.speechSynthesis.onvoiceschanged = caricaVoci;
+caricaVoci();
 
 function parla(testo, forza = false) {
   if (!voceAttiva && !forza) return;
-  window.speechSynthesis.cancel();
+
+  if (forza) {
+    window.speechSynthesis.cancel();
+  } else if (window.speechSynthesis.speaking) {
+    return;
+  }
+
   const msg = new SpeechSynthesisUtterance(testo);
   msg.lang = "it-IT";
   msg.rate = parseFloat(document.getElementById("velocita").value);
+
+  const indiceVoce = document.getElementById("selettoreVoce").value;
+  if (elencoVoci[indiceVoce]) {
+    msg.voice = elencoVoci[indiceVoce];
+  }
+
   window.speechSynthesis.speak(msg);
 }
 
@@ -134,63 +177,149 @@ function toggleVoce() {
   }
 }
 
+// Chiave XOR e tabella di inversione bit (LSB<->MSB) per ANENG AN9002 / DTM0660
+const XOR_KEY = [0x41, 0x21, 0x73, 0x55, 0xA2, 0xC1, 0x32, 0x71, 0x66, 0xAA, 0x3B];
+const BIT_REV = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
+
+const CIFRE_7SEG = {
+  0x00: "",
+  0x7D: "0",
+  0x05: "1",
+  0x5B: "2",
+  0x1F: "3",
+  0x27: "4",
+  0x3E: "5",
+  0x7E: "6",
+  0x15: "7",
+  0x7F: "8",
+  0x3F: "9",
+  0x68: "L",
+  0x77: "A",
+  0x4C: "u",
+  0x6A: "t",
+  0x4E: "o"
+};
+
+function decodificaCifra(byteVal, primaCifra = false) {
+  let prefisso = "";
+  if (byteVal & 0x80) {
+    prefisso = primaCifra ? "-" : ",";
+  }
+  const seg = byteVal & 0x7F;
+  const ch = CIFRE_7SEG[seg] !== undefined ? CIFRE_7SEG[seg] : "";
+  return prefisso + ch;
+}
+
 function decodificaPacchetto(dataView) {
   if (dataView.byteLength < 11) return;
-  const b = [];
-  for (let i = 0; i < dataView.byteLength; i++) b.push(dataView.getUint8(i));
 
-  // Decodifica segni e cifre dai byte 3..7 (protocollo standard F9788 / AN9002)
-  const neg = ((b[3] & 0x02) === 0) ? "-" : "";
-  const d1 = CIFRE[b[3] | 0x02] ?? "";
-  const p1 = ((b[4] & 0x02) === 0) ? "," : "";
-  const d2 = CIFRE[b[4] | 0x02] ?? "";
-  const p2 = ((b[5] & 0x02) === 0) ? "," : "";
-  const d3 = CIFRE[b[5] | 0x02] ?? "";
-  const p3 = ((b[6] & 0x02) === 0) ? "," : "";
-  const d4 = CIFRE[b[6] | 0x02] ?? "";
+  // 1. Applica XOR e rotazione bit per ottenere i segmenti reali
+  const d = new Array(11);
+  for (let i = 0; i < 11; i++) {
+    const xored = dataView.getUint8(i) ^ XOR_KEY[i];
+    const msb = BIT_REV[xored & 0x0F] << 4;
+    const lsb = BIT_REV[(xored & 0xF0) >> 4];
+    d[i] = msb | lsb;
+  }
 
-  let numero = (neg + d1 + p1 + d2 + p2 + d3 + p3 + d4).trim();
+  // 2. Ricostruisci il numero dai byte d[3], d[4], d[5], d[6] (o d[4]..d[7] a seconda dell'allineamento)
+  // Nel protocollo AN9002 standard: bit 28..59 corrispondono ai byte indice 3, 4, 5, 6 (dopo shift) oppure 4, 5, 6, 7
+  const c1 = decodificaCifra(d[4], true);
+  const c2 = decodificaCifra(d[5], false);
+  const c3 = decodificaCifra(d[6], false);
+  const c4 = decodificaCifra(d[7], false);
+
+  let numero = (c1 + c2 + c3 + c4).trim();
   if (!numero || numero === "-") numero = "---";
 
-  // Unità di misura dai byte 7..9
+  // 3. Decodifica prefissi e unità dai byte d[8], d[9], d[10]
+  const b8 = d[8];
+  const b9 = d[9];
+  const b10 = d[10];
+
+  let prefissoTesto = "";
+  let prefissoVoce = "";
   let unitaTesto = "";
   let unitaVoce = "";
-  const u1 = b[7], u2 = b[8], u3 = b[9];
+  let modoTesto = "";
+  let modoVoce = "";
 
-  if ((u2 & 0x20) === 0) { unitaTesto += "m"; unitaVoce += "milli "; }
-  if ((u2 & 0x80) === 0) { unitaTesto += "µ"; unitaVoce += "micro "; }
-  if ((u2 & 0x08) === 0) { unitaTesto += "n"; unitaVoce += "nano "; }
-  if ((u2 & 0x02) === 0) { unitaTesto += "k"; unitaVoce += "kilo "; }
-  if ((u2 & 0x04) === 0) { unitaTesto += "M"; unitaVoce += "mega "; }
+  // Prefissi (nano, micro, milli, kilo, Mega)
+  if (b9 & 0x01) { prefissoTesto = "M"; prefissoVoce = "mega "; }
+  else if (b9 & 0x02) { prefissoTesto = "k"; prefissoVoce = "kilo "; }
+  else if ((b10 & 0x40) || (b10 & 0x01)) { prefissoTesto = "m"; prefissoVoce = "milli "; }
+  else if (b10 & 0x02) { prefissoTesto = "µ"; prefissoVoce = "micro "; }
+  else if (b9 & 0x80) { prefissoTesto = "n"; prefissoVoce = "nano "; }
 
-  if ((u3 & 0x08) === 0) { unitaTesto += "V"; unitaVoce += "Volt"; }
-  else if ((u3 & 0x04) === 0) { unitaTesto += "A"; unitaVoce += "Ampere"; }
-  else if ((u3 & 0x02) === 0) { unitaTesto += "Ω"; unitaVoce += "Ohm"; }
-  else if ((u3 & 0x40) === 0) { unitaTesto += "F"; unitaVoce += "Farad"; }
-  else if ((u3 & 0x80) === 0) { unitaTesto += "Hz"; unitaVoce += "Hertz"; }
-  else if ((u3 & 0x10) === 0) { unitaTesto += "°C"; unitaVoce += "gradi Celsius"; }
-  else if ((u3 & 0x20) === 0) { unitaTesto += "°F"; unitaVoce += "gradi Fahrenheit"; }
+  // Grandezze principali
+  if (b9 & 0x04) {
+    unitaTesto = "Ω";
+    unitaVoce = "Ohm";
+  } else if (b10 & 0x80) {
+    unitaTesto = "V";
+    unitaVoce = "Volt";
+  } else if ((b10 & 0x10) || (b10 & 0x01) || (b10 & 0x02)) {
+    unitaTesto = "A";
+    unitaVoce = "Ampere";
+  } else if (b9 & 0x10) {
+    unitaTesto = "F";
+    unitaVoce = "Farad";
+  } else if (b9 & 0x08) {
+    unitaTesto = "Hz";
+    unitaVoce = "Hertz";
+  } else if (b8 & 0x20) {
+    unitaTesto = "°C";
+    unitaVoce = "gradi Celsius";
+  } else if (b8 & 0x40) {
+    unitaTesto = "°F";
+    unitaVoce = "gradi Fahrenheit";
+  } else if (b8 & 0x02) {
+    unitaTesto = "%";
+    unitaVoce = "per cento";
+  }
 
-  if ((u1 & 0x08) === 0) { unitaTesto += " AC"; unitaVoce += " alternata"; }
-  if ((u1 & 0x10) === 0) { unitaTesto += " DC"; unitaVoce += " continua"; }
-  if ((u3 & 0x01) === 0) { unitaTesto = "Continuità"; unitaVoce = "Continuità"; }
+  // Modalità speciali (Diodo, Continuità/Cicalino, AC, DC)
+  const isDiodo = (b8 & 0x10) !== 0;
+  const isBuzz = (b9 & 0x20) !== 0;
+
+  if (isBuzz && !isDiodo) {
+    modoTesto = " Continuità";
+    modoVoce = " Continuità";
+  } else if (isDiodo) {
+    modoTesto = " Diodo";
+    modoVoce = " prova diodi";
+  } else if (b8 & 0x01) {
+    modoTesto = " AC";
+    modoVoce = " alternata";
+  } else if (unitaTesto === "V" || unitaTesto === "A") {
+    modoTesto = " DC";
+    modoVoce = " continua";
+  }
+
+  const displayUnita = (prefissoTesto + unitaTesto + modoTesto).trim() || "MISURA";
+  const voceUnita = (prefissoVoce + unitaVoce + modoVoce).trim();
 
   document.getElementById("valore").innerText = numero;
-  document.getElementById("unita").innerText = unitaTesto || "MISURA";
+  document.getElementById("unita").innerText = displayUnita;
 
   const adesso = Date.now();
   const pausa = parseInt(document.getElementById("intervallo").value);
-  const frase = (numero.includes("L")) ? "Fuori scala" : `${numero} ${unitaVoce}`;
 
-  if (adesso - ultimoTempo >= pausa && frase !== "--- ") {
+  if (adesso - ultimoTempo >= pausa && numero !== "---") {
     ultimoTempo = adesso;
-    ultimaLettura = frase;
-    parla(frase);
+    let frase = "";
+    if (numero.includes("L")) {
+      frase = isBuzz ? "Circuito aperto" : `Fuori scala ${voceUnita}`;
+    } else {
+      frase = `${numero} ${voceUnita}`;
+    }
+    parla(frase.trim());
   }
 }
 
 async function connetti() {
   try {
+    caricaVoci();
     document.getElementById("stato").innerText = "Ricerca multimetro...";
     parla("Ricerca multimetro in corso", true);
 
