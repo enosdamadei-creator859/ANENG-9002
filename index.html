@@ -5,86 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ANENG 9002 Parlante</title>
 <style>
-  body {
-    background-color: #000000;
-    color: #FFFF00;
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 16px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 95vh;
-  }
-  button {
-    width: 100%;
-    padding: 22px 12px;
-    font-size: 26px;
-    font-weight: bold;
-    border-radius: 16px;
-    border: 4px solid #FFFFFF;
-    margin: 8px 0;
-    cursor: pointer;
-  }
-  #btnConnect {
-    background-color: #0055FF;
-    color: #FFFFFF;
-  }
-  #btnSpeak {
-    background-color: #008800;
-    color: #FFFFFF;
-  }
-  #btnTestVoce {
-    background-color: #444444;
-    color: #FFFF00;
-    font-size: 22px;
-    padding: 16px 12px;
-  }
-  #display {
-    background-color: #111111;
-    border: 4px solid #FFFF00;
-    border-radius: 20px;
-    padding: 24px 10px;
-    margin: 14px 0;
-  }
-  #valore {
-    font-size: 72px;
-    font-weight: bold;
-    color: #00FF00;
-    word-break: break-all;
-  }
-  #unita {
-    font-size: 42px;
-    font-weight: bold;
-    color: #FFFF00;
-    margin-top: 10px;
-  }
-  #stato {
-    font-size: 22px;
-    color: #FFFFFF;
-    margin-top: 8px;
-  }
-  .controlli {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    font-size: 22px;
-    color: #FFFFFF;
-    margin-top: 10px;
-  }
-  select, input[type="range"] {
-    width: 100%;
-    height: 48px;
-    font-size: 22px;
-    margin-top: 6px;
-  }
+  * { box-sizing: border-box; }
+  body { background:#000; color:#FF0; font-family:Arial,sans-serif; margin:0; padding:12px; text-align:center; display:flex; flex-direction:column; gap:10px; min-height:98vh; }
+  button { width:100%; padding:18px 10px; font-size:21px; font-weight:bold; border-radius:14px; border:3px solid #FFF; cursor:pointer; line-height:1.2; }
+  #btnConnect { background:#0055FF; color:#FFF; }
+  #btnSpeak { background:#008800; color:#FFF; }
+  .riga-pulsanti { display:flex; gap:8px; }
+  .riga-pulsanti button { font-size:18px; padding:14px 6px; background:#333; color:#FF0; }
+  #display { background:#111; border:4px solid #FF0; border-radius:18px; padding:18px 8px; }
+  #valore { font-size:68px; font-weight:bold; color:#0F0; line-height:1.05; }
+  #unita { font-size:36px; font-weight:bold; color:#FF0; margin-top:6px; }
+  #stato { font-size:19px; color:#FFF; font-weight:bold; }
+  #statoSchermo { font-size:15px; color:#0F0; font-weight:bold; }
+  .controlli { display:flex; flex-direction:column; gap:12px; font-size:20px; color:#FFF; text-align:left; background:#111; padding:12px; border-radius:14px; border:2px solid #555; }
+  .controlli label { display:flex; flex-direction:column; font-weight:bold; }
+  select, input[type="range"] { width:100%; height:46px; font-size:20px; font-weight:bold; margin-top:6px; border-radius:8px; padding:0 8px; }
 </style>
 </head>
-<body>
+<body onclick="attivaSchermoSempreAcceso()">
 
-  <button id="btnConnect" onclick="connetti()">COLLEGA ANENG 9002</button>
+  <button id="btnConnect" onclick="connettiManuale()">COLLEGA BLUETOOTH DMM</button>
   <div id="stato">Pronto. Tieni premuto SEL/BT sul tester.</div>
+  <div id="statoSchermo">Tocca lo schermo per bloccare lo spegnimento</div>
 
   <div id="display">
     <div id="valore">---</div>
@@ -92,75 +34,121 @@
   </div>
 
   <button id="btnSpeak" onclick="toggleVoce()">VOCE AUTOMATICA: ATTIVA</button>
-  <button id="btnTestVoce" onclick="parla('Prova voce italiana. 14,4 Ohm.', true)">PROVA VOCE ITALIANA</button>
+
+  <div class="riga-pulsanti">
+    <button onclick="rilegiSubito()">RILEGGI ORA</button>
+    <button onclick="parla('Prova voce italiana', true)">PROVA VOCE</button>
+  </div>
 
   <div class="controlli">
-    <label>Voce selezionata:
-      <select id="selettoreVoce"></select>
+    <label>Cifre decimali (voce):
+      <select id="decimali" onchange="ultimaFraseLetta = ''">
+        <option value="0" selected>Nessuno (solo interi)</option>
+        <option value="1">1 cifra decimale</option>
+        <option value="2">2 cifre decimali</option>
+        <option value="3">3 cifre decimali</option>
+        <option value="all">Tutti i decimali</option>
+      </select>
+    </label>
+    <label>Pausa dopo lettura:
+      <select id="intervallo">
+        <option value="300" selected>0,3 secondi</option>
+        <option value="600">0,6 secondi</option>
+        <option value="900">0,9 secondi</option>
+      </select>
+    </label>
+    <label>Modalità ripetizione:
+      <select id="ripetizione" onchange="ultimaFraseLetta = ''">
+        <option value="singola" selected>Singola (solo se cambia)</option>
+        <option value="continua">Continua (ripeti sempre)</option>
+      </select>
     </label>
     <label>Velocità voce: <span id="lblVel">1.0</span>
       <input type="range" id="velocita" min="0.6" max="1.6" step="0.1" value="1.0" oninput="document.getElementById('lblVel').innerText=this.value">
     </label>
-    <label>Intervallo lettura:
-      <select id="intervallo">
-        <option value="1500">Ogni 1,5 secondi</option>
-        <option value="2500" selected>Ogni 2,5 secondi</option>
-        <option value="4000">Ogni 4 secondi</option>
-      </select>
+    <label>Voce italiana:
+      <select id="selettoreVoce"></select>
     </label>
   </div>
-
 <script>
-let voceAttiva = true;
-let ultimoTempo = 0;
-let elencoVoci = [];
+let voceAttiva = true, staParlando = false, inPausa = false;
+let timerPausa = null, timerSicurezza = null, timerRiconnessione = null;
+let ultimaFraseLetta = "", ultimaFraseDisponibile = "";
+let elencoVoci = [], dispositivoCorrente = null, riconnettiAttivo = false, wakeLock = null;
 
-function caricaVoci() {
-  const vociDisponibili = window.speechSynthesis.getVoices();
-  if (!vociDisponibili.length) return;
-
-  const select = document.getElementById("selettoreVoce");
-  const vocePrecedente = select.value;
-  select.innerHTML = "";
-
-  const vociItaliane = vociDisponibili.filter(v => v.lang.toLowerCase().includes("it"));
-  const listaFinale = vociItaliane.length > 0 ? vociItaliane : vociDisponibili;
-  elencoVoci = listaFinale;
-
-  listaFinale.forEach((voce, index) => {
-    const opt = document.createElement("option");
-    opt.value = index;
-    opt.textContent = `${voce.name} (${voce.lang})`;
-    select.appendChild(opt);
-  });
-
-  if (vocePrecedente && select.options[vocePrecedente]) {
-    select.value = vocePrecedente;
+async function attivaSchermoSempreAcceso() {
+  if (!("wakeLock" in navigator)) {
+    document.getElementById("statoSchermo").innerText = "Blocco schermo non supportato";
+    return;
   }
+  try {
+    if (wakeLock === null || wakeLock.released) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      document.getElementById("statoSchermo").innerText = "SCHERMO SEMPRE ACCESO: ATTIVO";
+      wakeLock.addEventListener("release", () => {
+        document.getElementById("statoSchermo").innerText = "Schermo in standby (tocca per riattivare)";
+      });
+    }
+  } catch (err) {}
 }
 
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") attivaSchermoSempreAcceso();
+});
+
+function caricaVoci() {
+  const vociDisp = window.speechSynthesis.getVoices();
+  if (!vociDisp.length) return;
+  const select = document.getElementById("selettoreVoce");
+  const prec = select.value;
+  select.innerHTML = "";
+  const it = vociDisp.filter(v => v.lang.toLowerCase().includes("it"));
+  elencoVoci = it.length > 0 ? it : vociDisp;
+  elencoVoci.forEach((v, i) => {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = v.name + " (" + v.lang + ")";
+    select.appendChild(opt);
+  });
+  if (prec && select.options[prec]) select.value = prec;
+}
 window.speechSynthesis.onvoiceschanged = caricaVoci;
 caricaVoci();
 
-function parla(testo, forza = false) {
-  if (!voceAttiva && !forza) return;
-
+function parla(testo, forza) {
+  if (!testo || (!voceAttiva && !forza)) return;
   if (forza) {
     window.speechSynthesis.cancel();
-  } else if (window.speechSynthesis.speaking) {
-    return;
-  }
+    clearTimeout(timerPausa);
+    clearTimeout(timerSicurezza);
+    staParlando = false;
+    inPausa = false;
+  } else if (staParlando || inPausa) return;
 
+  staParlando = true;
+  ultimaFraseLetta = testo;
   const msg = new SpeechSynthesisUtterance(testo);
   msg.lang = "it-IT";
   msg.rate = parseFloat(document.getElementById("velocita").value);
+  const idx = document.getElementById("selettoreVoce").value;
+  if (elencoVoci[idx]) msg.voice = elencoVoci[idx];
 
-  const indiceVoce = document.getElementById("selettoreVoce").value;
-  if (elencoVoci[indiceVoce]) {
-    msg.voice = elencoVoci[indiceVoce];
-  }
-
+  const fine = () => {
+    clearTimeout(timerSicurezza);
+    staParlando = false;
+    inPausa = true;
+    clearTimeout(timerPausa);
+    timerPausa = setTimeout(() => { inPausa = false; }, parseInt(document.getElementById("intervallo").value));
+  };
+  msg.onend = fine;
+  msg.onerror = fine;
+  clearTimeout(timerSicurezza);
+  timerSicurezza = setTimeout(fine, 5000);
   window.speechSynthesis.speak(msg);
+}
+
+function rilegiSubito() {
+  parla(ultimaFraseDisponibile || "Nessuna misura disponibile", true);
 }
 
 function toggleVoce() {
@@ -169,194 +157,157 @@ function toggleVoce() {
   if (voceAttiva) {
     btn.innerText = "VOCE AUTOMATICA: ATTIVA";
     btn.style.backgroundColor = "#008800";
+    ultimaFraseLetta = "";
     parla("Voce attivata", true);
   } else {
     btn.innerText = "VOCE AUTOMATICA: SPENTA";
     btn.style.backgroundColor = "#AA0000";
     window.speechSynthesis.cancel();
+    staParlando = false;
+    inPausa = false;
   }
+}
+
+function formattaNumeroPerVoce(numDisp) {
+  if (numDisp === "OL" || numDisp === "---") return numDisp;
+  const dec = document.getElementById("decimali").value;
+  if (dec === "all") return numDisp;
+  const num = parseFloat(numDisp.replace(",", "."));
+  if (isNaN(num)) return numDisp;
+  return Number(num.toFixed(parseInt(dec))).toString().replace(".", ",");
 }
 
 const XOR_KEY = [0x41, 0x21, 0x73, 0x55, 0xA2, 0xC1, 0x32, 0x71, 0x66, 0xAA, 0x3B];
+function rev4(n) { return ((n & 1) << 3) | ((n & 2) << 1) | ((n & 4) >> 1) | ((n & 8) >> 3); }
+const CIFRE_7SEG = { 0x00:"", 0x7D:"0", 0x05:"1", 0x5B:"2", 0x1F:"3", 0x27:"4", 0x3E:"5", 0x7E:"6", 0x15:"7", 0x7F:"8", 0x3F:"9", 0x68:"L", 0x77:"A", 0x4C:"u", 0x6A:"t", 0x4E:"o" };
 
-function rev4(n) {
-  return ((n & 1) << 3) | ((n & 2) << 1) | ((n & 4) >> 1) | ((n & 8) >> 3);
+function decodificaCifra(b, prima) {
+  const pref = (b & 0x80) ? (prima ? "-" : ",") : "";
+  const ch = CIFRE_7SEG[b & 0x7F];
+  return pref + (ch !== undefined ? ch : "");
 }
 
-const CIFRE_7SEG = {
-  0x00: "",
-  0x7D: "0",
-  0x05: "1",
-  0x5B: "2",
-  0x1F: "3",
-  0x27: "4",
-  0x3E: "5",
-  0x7E: "6",
-  0x15: "7",
-  0x7F: "8",
-  0x3F: "9",
-  0x68: "L",
-  0x77: "A",
-  0x4C: "u",
-  0x6A: "t",
-  0x4E: "o"
-};
-
-function decodificaCifra(byteVal, primaCifra = false) {
-  let prefisso = "";
-  if (byteVal & 0x80) {
-    prefisso = primaCifra ? "-" : ",";
-  }
-  const seg = byteVal & 0x7F;
-  const ch = CIFRE_7SEG[seg] !== undefined ? CIFRE_7SEG[seg] : "";
-  return prefisso + ch;
+function pulisciNumero(s) {
+  if (!s || s === "-") return "---";
+  if (s.includes("L")) return "OL";
+  return s.replace(/^(-?)0+(?=\d)/, "$1");
 }
-
-function pulisciNumero(str) {
-  if (!str || str === "-") return "---";
-  if (str.includes("L")) return "OL";
-  return str.replace(/^(-?)0+(?=\d)/, "$1");
-}
-
 function decodificaPacchetto(dataView) {
   if (dataView.byteLength < 11) return;
-
   const raw = new Array(11);
   for (let i = 0; i < 11; i++) {
-    const xored = dataView.getUint8(i) ^ XOR_KEY[i];
-    const msb = rev4(xored & 0x0F) << 4;
-    const lsb = rev4((xored & 0xF0) >> 4);
-    raw[i] = msb | lsb;
+    const x = dataView.getUint8(i) ^ XOR_KEY[i];
+    raw[i] = (rev4(x & 0x0F) << 4) | rev4((x & 0xF0) >> 4);
   }
-
   const d = new Array(11).fill(0);
-  for (let i = 4; i < 11; i++) {
-    d[i] = ((raw[i - 1] & 0x0F) << 4) | ((raw[i] & 0xF0) >> 4);
-  }
+  for (let i = 4; i < 11; i++) d[i] = ((raw[i - 1] & 0x0F) << 4) | ((raw[i] & 0xF0) >> 4);
 
-  const c1 = decodificaCifra(d[4], true);
-  const c2 = decodificaCifra(d[5], false);
-  const c3 = decodificaCifra(d[6], false);
-  const c4 = decodificaCifra(d[7], false);
+  const numero = pulisciNumero((decodificaCifra(d[4], true) + decodificaCifra(d[5], false) + decodificaCifra(d[6], false) + decodificaCifra(d[7], false)).trim());
+  const b8 = d[8], b9 = d[9], b10 = d[10];
+  let prefT = "", prefV = "", uniT = "", uniV = "", modT = "", modV = "";
+  const isCont = (b9 & 0x20) !== 0, isDiodo = (b8 & 0x10) !== 0;
 
-  const numero = pulisciNumero((c1 + c2 + c3 + c4).trim());
-
-  const b8 = d[8];
-  const b9 = d[9];
-  const b10 = d[10];
-
-  let prefissoTesto = "";
-  let prefissoVoce = "";
-  let unitaTesto = "";
-  let unitaVoce = "";
-  let modoTesto = "";
-  let modoVoce = "";
-
-  const isContinuità = (b9 & 0x20) !== 0;
-  const isDiodo = (b8 & 0x10) !== 0;
-
-  if (isContinuità) {
-    unitaTesto = "Ω";
-    unitaVoce = "Ohm";
-    modoTesto = " Continuità";
-    modoVoce = " Continuità";
-  } else if (isDiodo) {
-    unitaTesto = "V";
-    unitaVoce = "Volt";
-    modoTesto = " Diodo";
-    modoVoce = " prova diodi";
-  } else if (b9 & 0x04) {
-    if (b9 & 0x01) { prefissoTesto = "M"; prefissoVoce = "mega "; }
-    else if (b9 & 0x02) { prefissoTesto = "k"; prefissoVoce = "kilo "; }
-    unitaTesto = "Ω";
-    unitaVoce = "Ohm";
+  if (isCont) { uniT = "Ω"; uniV = "Ohm"; modT = " Continuità"; modV = " Continuità"; }
+  else if (isDiodo) { uniT = "V"; uniV = "Volt"; modT = " Diodo"; modV = " prova diodi"; }
+  else if (b9 & 0x04) {
+    if (b9 & 0x01) { prefT = "M"; prefV = "mega "; } else if (b9 & 0x02) { prefT = "k"; prefV = "kilo "; }
+    uniT = "Ω"; uniV = "Ohm";
   } else if (b10 & 0x80) {
-    if (b10 & 0x40) { prefissoTesto = "m"; prefissoVoce = "milli "; }
-    unitaTesto = "V";
-    unitaVoce = "Volt";
-    if (b8 & 0x01) { modoTesto = " AC"; modoVoce = " alternata"; }
-    else { modoTesto = " DC"; modoVoce = " continua"; }
+    if (b10 & 0x40) { prefT = "m"; prefV = "milli "; }
+    uniT = "V"; uniV = "Volt";
+    modT = (b8 & 0x01) ? " AC" : " DC";
+    modV = (b8 & 0x01) ? " alternata" : " continua";
   } else if ((b10 & 0x10) || (b10 & 0x01) || (b10 & 0x02)) {
-    if (b10 & 0x01) { prefissoTesto = "m"; prefissoVoce = "milli "; }
-    else if (b10 & 0x02) { prefissoTesto = "µ"; prefissoVoce = "micro "; }
-    unitaTesto = "A";
-    unitaVoce = "Ampere";
-    if (b8 & 0x01) { modoTesto = " AC"; modoVoce = " alternata"; }
-    else { modoTesto = " DC"; modoVoce = " continua"; }
+    if (b10 & 0x01) { prefT = "m"; prefV = "milli "; } else if (b10 & 0x02) { prefT = "µ"; prefV = "micro "; }
+    uniT = "A"; uniV = "Ampere";
+    modT = (b8 & 0x01) ? " AC" : " DC";
+    modV = (b8 & 0x01) ? " alternata" : " continua";
   } else if ((b9 & 0x10) || (b9 & 0x40) || (b9 & 0x80)) {
-    if (b9 & 0x40) { prefissoTesto = "µ"; prefissoVoce = "micro "; }
-    else if (b9 & 0x80) { prefissoTesto = "n"; prefissoVoce = "nano "; }
-    unitaTesto = "F";
-    unitaVoce = "Farad";
+    if (b9 & 0x40) { prefT = "µ"; prefV = "micro "; } else if (b9 & 0x80) { prefT = "n"; prefV = "nano "; }
+    uniT = "F"; uniV = "Farad";
   } else if (b9 & 0x08) {
-    if (b9 & 0x01) { prefissoTesto = "M"; prefissoVoce = "mega "; }
-    else if (b9 & 0x02) { prefissoTesto = "k"; prefissoVoce = "kilo "; }
-    unitaTesto = "Hz";
-    unitaVoce = "Hertz";
-  } else if (b8 & 0x02) {
-    unitaTesto = "%";
-    unitaVoce = "per cento";
-  } else if (b8 & 0x20) {
-    unitaTesto = "°C";
-    unitaVoce = "gradi Celsius";
-  } else if (b8 & 0x40) {
-    unitaTesto = "°F";
-    unitaVoce = "gradi Fahrenheit";
-  }
-
-  const displayUnita = (prefissoTesto + unitaTesto + modoTesto).trim() || "MISURA";
-  const voceUnita = (prefissoVoce + unitaVoce + modoVoce).trim();
+    if (b9 & 0x01) { prefT = "M"; prefV = "mega "; } else if (b9 & 0x02) { prefT = "k"; prefV = "kilo "; }
+    uniT = "Hz"; uniV = "Hertz";
+  } else if (b8 & 0x02) { uniT = "%"; uniV = "per cento"; }
+  else if (b8 & 0x20) { uniT = "°C"; uniV = "gradi Celsius"; }
+  else if (b8 & 0x40) { uniT = "°F"; uniV = "gradi Fahrenheit"; }
 
   document.getElementById("valore").innerText = numero;
-  document.getElementById("unita").innerText = displayUnita;
+  document.getElementById("unita").innerText = (prefT + uniT + modT).trim() || "MISURA";
 
-  const adesso = Date.now();
-  const pausa = parseInt(document.getElementById("intervallo").value);
+  if (numero === "---") return;
 
-  if (adesso - ultimoTempo >= pausa && numero !== "---") {
-    ultimoTempo = adesso;
-    let frase = "";
-    if (numero === "OL") {
-      frase = isContinuità ? "Circuito aperto" : `Fuori scala ${voceUnita}`;
-    } else {
-      frase = `${numero} ${voceUnita}`;
-    }
-    parla(frase.trim());
+  const voceUnita = (prefV + uniV + modV).trim();
+  const frase = (numero === "OL") ? (isCont ? "Circuito aperto" : "Fuori scala " + voceUnita) : (formattaNumeroPerVoce(numero) + " " + voceUnita).trim();
+  ultimaFraseDisponibile = frase;
+
+  if (!staParlando && !inPausa) {
+    if (document.getElementById("ripetizione").value === "continua" || frase !== ultimaFraseLetta) parla(frase);
   }
 }
 
-async function connetti() {
-  try {
-    caricaVoci();
-    document.getElementById("stato").innerText = "Ricerca multimetro...";
-    parla("Ricerca multimetro in corso", true);
+async function avviaGatt(device) {
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(0xfff0);
+  const char = await service.getCharacteristic(0xfff4);
+  await char.startNotifications();
+  char.addEventListener("characteristicvaluechanged", (e) => decodificaPacchetto(e.target.value));
+  document.getElementById("stato").innerText = "CONNESSO: " + (device.name || "Bluetooth DMM");
+  ultimaFraseLetta = "";
+  parla("Multimetro collegato", true);
+}
 
+function programmaRiconnessione() {
+  if (!riconnettiAttivo || !dispositivoCorrente) return;
+  clearTimeout(timerRiconnessione);
+  timerRiconnessione = setTimeout(async () => {
+    try {
+      document.getElementById("stato").innerText = "Riconnessione a Bluetooth DMM...";
+      await avviaGatt(dispositivoCorrente);
+    } catch (e) { programmaRiconnessione(); }
+  }, 2000);
+}
+
+async function connettiManuale() {
+  try {
+    attivaSchermoSempreAcceso();
+    caricaVoci();
+    riconnettiAttivo = true;
+    document.getElementById("stato").innerText = "Ricerca Bluetooth DMM...";
+    parla("Ricerca multimetro", true);
     const device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
+      filters: [{ name: "Bluetooth DMM" }, { namePrefix: "Bluetooth" }],
       optionalServices: [0xfff0, "0000fff0-0000-1000-8000-00805f9b34fb"]
     });
-
+    dispositivoCorrente = device;
     device.addEventListener("gattserverdisconnected", () => {
-      document.getElementById("stato").innerText = "Disconnesso";
+      document.getElementById("stato").innerText = "Disconnesso. Attendo rientro...";
       parla("Multimetro disconnesso", true);
+      programmaRiconnessione();
     });
-
-    const server = await device.gatt.connect();
-    const service = await server.getPrimaryService(0xfff0);
-    const char = await service.getCharacteristic(0xfff4);
-
-    await char.startNotifications();
-    char.addEventListener("characteristicvaluechanged", (e) => {
-      decodificaPacchetto(e.target.value);
-    });
-
-    document.getElementById("stato").innerText = "CONNESSO: " + (device.name || "ANENG 9002");
-    parla("Multimetro collegato", true);
+    await avviaGatt(device);
   } catch (err) {
     document.getElementById("stato").innerText = "Errore: " + err.message;
-    parla("Connessione non riuscita", true);
+    parla("Connessione annullata", true);
   }
 }
+
+window.addEventListener("load", async () => {
+  caricaVoci();
+  attivaSchermoSempreAcceso();
+  if (navigator.bluetooth && navigator.bluetooth.getDevices) {
+    try {
+      const devices = await navigator.bluetooth.getDevices();
+      const dmm = devices.find(d => d.name && d.name.includes("Bluetooth DMM"));
+      if (dmm) {
+        dispositivoCorrente = dmm;
+        riconnettiAttivo = true;
+        dmm.addEventListener("gattserverdisconnected", programmaRiconnessione);
+        await avviaGatt(dmm);
+      }
+    } catch (e) {}
+  }
+});
 </script>
 </body>
 </html>
