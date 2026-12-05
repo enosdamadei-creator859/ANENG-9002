@@ -192,6 +192,9 @@ function pulisciNumero(s) {
   if (s.includes("L")) return "OL";
   return s.replace(/^(-?)0+(?=\d)/, "$1");
 }
+let ultimaFirmaPortata = "";
+let pacchettiDaSaltare = 0;
+
 function decodificaPacchetto(dataView) {
   if (dataView.byteLength < 11) return;
   const raw = new Array(11);
@@ -232,10 +235,22 @@ function decodificaPacchetto(dataView) {
   else if (b8 & 0x20) { uniT = "°C"; uniV = "gradi Celsius"; }
   else if (b8 & 0x40) { uniT = "°F"; uniV = "gradi Fahrenheit"; }
 
+  const displayUnita = (prefT + uniT + modT).trim() || "MISURA";
   document.getElementById("valore").innerText = numero;
-  document.getElementById("unita").innerText = (prefT + uniT + modT).trim() || "MISURA";
+  document.getElementById("unita").innerText = displayUnita;
 
   if (numero === "---") return;
+
+  // Rileva cambio portata (cambio unità/prefisso o spostamento della virgola) e salta 1 lettura spuria
+  const firmaPortata = displayUnita + "|" + numero.indexOf(",");
+  if (firmaPortata !== ultimaFirmaPortata) {
+    ultimaFirmaPortata = firmaPortata;
+    pacchettiDaSaltare = 1;
+  }
+  if (pacchettiDaSaltare > 0) {
+    pacchettiDaSaltare--;
+    return;
+  }
 
   const voceUnita = (prefV + uniV + modV).trim();
   const frase = (numero === "OL") ? (isCont ? "Circuito aperto" : "Fuori scala " + voceUnita) : (formattaNumeroPerVoce(numero) + " " + voceUnita).trim();
@@ -254,6 +269,7 @@ async function avviaGatt(device) {
   char.addEventListener("characteristicvaluechanged", (e) => decodificaPacchetto(e.target.value));
   document.getElementById("stato").innerText = "CONNESSO: " + (device.name || "Bluetooth DMM");
   ultimaFraseLetta = "";
+  ultimaFirmaPortata = "";
   parla("Multimetro collegato", true);
 }
 
