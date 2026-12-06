@@ -191,9 +191,7 @@ function pulisciNumero(s) {
   if (!s || s === "-") return "---";
   if (s.includes("L")) return "OL";
   return s.replace(/^(-?)0+(?=\d)/, "$1");
-}
-let ultimaFirmaPortata = "";
-let pacchettiDaSaltare = 0;
+ }let letturaPrecedente = null;
 
 function decodificaPacchetto(dataView) {
   if (dataView.byteLength < 11) return;
@@ -206,6 +204,8 @@ function decodificaPacchetto(dataView) {
   for (let i = 4; i < 11; i++) d[i] = ((raw[i - 1] & 0x0F) << 4) | ((raw[i] & 0xF0) >> 4);
 
   const numero = pulisciNumero((decodificaCifra(d[4], true) + decodificaCifra(d[5], false) + decodificaCifra(d[6], false) + decodificaCifra(d[7], false)).trim());
+  if (numero === "---") return;
+
   const b8 = d[8], b9 = d[9], b10 = d[10];
   let prefT = "", prefV = "", uniT = "", uniV = "", modT = "", modV = "";
   const isCont = (b9 & 0x20) !== 0, isDiodo = (b8 & 0x10) !== 0;
@@ -236,21 +236,25 @@ function decodificaPacchetto(dataView) {
   else if (b8 & 0x40) { uniT = "°F"; uniV = "gradi Fahrenheit"; }
 
   const displayUnita = (prefT + uniT + modT).trim() || "MISURA";
+  const valNum = (numero === "OL") ? Infinity : parseFloat(numero.replace(",", "."));
+  const attuale = { valNum, displayUnita, numero };
+
+  // Conferma doppia: aggiorna e legge solo se due pacchetti consecutivi sono coerenti
+  let stabile = false;
+  if (letturaPrecedente && letturaPrecedente.displayUnita === attuale.displayUnita) {
+    if (numero === "OL" && letturaPrecedente.numero === "OL") {
+      stabile = true;
+    } else if (isFinite(valNum) && isFinite(letturaPrecedente.valNum)) {
+      const diff = Math.abs(valNum - letturaPrecedente.valNum);
+      const maxVal = Math.max(Math.abs(valNum), Math.abs(letturaPrecedente.valNum), 1);
+      if (diff / maxVal <= 0.05) stabile = true;
+    }
+  }
+  letturaPrecedente = attuale;
+  if (!stabile) return;
+
   document.getElementById("valore").innerText = numero;
   document.getElementById("unita").innerText = displayUnita;
-
-  if (numero === "---") return;
-
-  // Rileva cambio portata (cambio unità/prefisso o spostamento della virgola) e salta 1 lettura spuria
-  const firmaPortata = displayUnita + "|" + numero.indexOf(",");
-  if (firmaPortata !== ultimaFirmaPortata) {
-    ultimaFirmaPortata = firmaPortata;
-    pacchettiDaSaltare = 1;
-  }
-  if (pacchettiDaSaltare > 0) {
-    pacchettiDaSaltare--;
-    return;
-  }
 
   const voceUnita = (prefV + uniV + modV).trim();
   const frase = (numero === "OL") ? (isCont ? "Circuito aperto" : "Fuori scala " + voceUnita) : (formattaNumeroPerVoce(numero) + " " + voceUnita).trim();
@@ -267,9 +271,9 @@ async function avviaGatt(device) {
   const char = await service.getCharacteristic(0xfff4);
   await char.startNotifications();
   char.addEventListener("characteristicvaluechanged", (e) => decodificaPacchetto(e.target.value));
-  document.getElementById("stato").innerText = "CONNESSO: " + (device.name || "Bluetooth DMM");
+  document.getElementById("stato").innerText = "CONNESSO (v2.1): " + (device.name || "Bluetooth DMM");
   ultimaFraseLetta = "";
-  ultimaFirmaPortata = "";
+  letturaPrecedente = null;
   parla("Multimetro collegato", true);
 }
 
@@ -309,6 +313,7 @@ async function connettiManuale() {
 }
 
 window.addEventListener("load", async () => {
+  document.getElementById("stato").innerText = "Pronto (v2.1). Tieni premuto SEL/BT sul tester.";
   caricaVoci();
   attivaSchermoSempreAcceso();
   if (navigator.bluetooth && navigator.bluetooth.getDevices) {
