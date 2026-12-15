@@ -5,11 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ANENG 9002 Parlante v3.0</title>
 <link rel="stylesheet" href="style.css">
- <link rel="manifest" href="manifest.json">
-
-  <link rel="icon" type="image/svg+xml" href="icona.svg">
-<link rel="apple-touch-icon" href="icona.svg">
-
+<link id="dynIcon" rel="icon" type="image/png">
+<link id="dynApple" rel="apple-touch-icon">
+<link id="dynManifest" rel="manifest">
+<script>
+(function(){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000000'; g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = '#FF3D00'; g.lineWidth = 14;
+  g.strokeRect(14, 14, 484, 484);
+  g.fillStyle = '#FFD600'; g.font = '900 165px Arial, sans-serif'; g.textAlign = 'center';
+  g.fillText('9002', 256, 245);
+  g.fillStyle = '#002B14'; g.fillRect(76, 300, 360, 110);
+  g.strokeStyle = '#00E676'; g.lineWidth = 10; g.strokeRect(76, 300, 360, 110);
+  g.fillStyle = '#00E676'; g.font = '900 72px Arial, sans-serif';
+  g.fillText('DMM BT', 256, 378);
+  const png = c.toDataURL('image/png');
+  document.getElementById('dynIcon').href = png;
+  document.getElementById('dynApple').href = png;
+  const man = {
+    name: "ANENG 9002 Parlante", short_name: "ANENG 9002",
+    start_url: location.href, display: "standalone",
+    background_color: "#000000", theme_color: "#000000",
+    icons: [{ src: png, sizes: "512x512", type: "image/png" }]
+  };
+  const blob = new Blob([JSON.stringify(man)], {type: 'application/json'});
+  document.getElementById('dynManifest').href = URL.createObjectURL(blob);
+})();
+</script>
 </head>
 <body>
 
