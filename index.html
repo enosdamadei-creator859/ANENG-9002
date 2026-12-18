@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
-<title>ANENG 9002 Parlante v3.1</title>
+<title>ANENG 9002 Parlante v3.2</title>
 <style>
   * { box-sizing: border-box; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   html, body { margin: 0; padding: 0; width: 100%; max-width: 100vw; min-height: 100vh; background: #000000; color: #FFD600; font-family: Arial, sans-serif; overflow-x: hidden; }
@@ -33,24 +33,26 @@
   button.ctrl-btn:active, button.ctrl-btn.paused { background: #FFD600; color: #000000; }
   button.ctrl-btn.cyan { border-color: #00E5FF; color: #00E5FF; }
   button.ctrl-btn.green { border-color: #00E676; color: #00E676; grid-column: span 2; }
-  #settings-panel { display: none; border: 2.5px solid #00E5FF; border-radius: 12px; padding: 10px; background: #000000; flex-direction: column; gap: 10px; width: 100%; }
+  .quick-settings { border: 2.5px solid #00E5FF; border-radius: 12px; padding: 8px; background: #000000; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
   .set-group { display: flex; flex-direction: column; gap: 4px; }
-  .set-group label { font-size: 1.1rem; font-weight: bold; color: #00E5FF; }
-  .set-group select, .set-group input { width: 100%; padding: 10px; font-size: 1.1rem; font-weight: bold; background: #000000; color: #FFD600; border: 2px solid #FFD600; border-radius: 8px; }
+  .set-group.full { grid-column: span 2; }
+  .set-group label { font-size: 0.95rem; font-weight: bold; color: #00E5FF; }
+  .set-group select, .set-group input { width: 100%; padding: 8px 6px; font-size: 1.05rem; font-weight: bold; background: #000000; color: #FFD600; border: 2px solid #FFD600; border-radius: 8px; }
+  #extra-settings { display: none; grid-column: span 2; flex-direction: column; gap: 8px; border-top: 1.5px solid #333333; padding-top: 8px; }
 </style>
 </head>
 <body onclick="attivaSchermo()">
 <div id="connect-screen">
   <button id="btn-connect" onclick="connettiManuale()">
-    <span style="font-size:0.95rem; color:#00E5FF;">ANENG 9002 v3.1</span>
+    <span style="font-size:0.95rem; color:#00E5FF;">ANENG 9002 v3.2</span>
     <span>COLLEGA<br>BLUETOOTH<br>DMM</span>
     <span style="font-size:0.95rem; color:#00E676;">TOCCA QUI PER INIZIARE</span>
   </button>
-  <div id="connect-status">Pronto v3.1. Tieni premuto SEL/BT sul tester.</div>
+  <div id="connect-status">Pronto v3.2. Tieni premuto SEL/BT sul tester.</div>
 </div>
 <div id="jack-banner" onclick="this.style.display='none'"></div>
 <div id="app">
-  <div class="top-bar" id="stato-conn">ANENG 9002 v3.1 • CONNESSO</div>
+  <div class="top-bar" id="stato-conn">ANENG 9002 v3.2 • CONNESSO</div>
   <div class="matrix">
     <div class="col" id="col-0">AUTO</div>
     <div class="col" id="col-1">VDC<br>VAC</div>
@@ -76,37 +78,39 @@
     <button class="ctrl-btn cyan" onclick="rilegiSubito()">RILEGGI ORA</button>
     <button class="ctrl-btn" onclick="speakStats()">LEGGI STATS</button>
     <button class="ctrl-btn" onclick="resetStats()">AZZERA STATS</button>
-    <button class="ctrl-btn green" onclick="toggleSettings()">IMPOSTAZIONI VOCE</button>
   </div>
-  <div id="settings-panel">
-    <div class="set-group"><label>Cifre decimali (voce):</label>
+  <div class="quick-settings">
+    <div class="set-group"><label>Decimali voce:</label>
       <select id="decimali" onchange="ultimaFraseLetta=''">
-        <option value="0" selected>0 (solo interi)</option>
-        <option value="1">1 cifra decimale</option>
-        <option value="2">2 cifre decimali</option>
-        <option value="3">3 cifre decimali</option>
-        <option value="4">4 cifre decimali</option>
-        <option value="all">Tutte le cifre</option>
+        <option value="0" selected>0 (Interi)</option>
+        <option value="1">1 decimale</option>
+        <option value="2">2 decimali</option>
+        <option value="3">3 decimali</option>
+        <option value="4">4 decimali</option>
+        <option value="all">Tutte</option>
       </select>
     </div>
-    <div class="set-group"><label>Pausa dopo lettura:</label>
-      <select id="intervallo">
-        <option value="300" selected>0,3 secondi</option>
-        <option value="600">0,6 secondi</option>
-        <option value="900">0,9 secondi</option>
-        <option value="1500">1,5 secondi</option>
-      </select>
-    </div>
-    <div class="set-group"><label>Modalità ripetizione:</label>
+    <div class="set-group"><label>Ripetizione:</label>
       <select id="ripetizione" onchange="ultimaFraseLetta=''">
-        <option value="singola" selected>Singola (solo se cambia)</option>
-        <option value="continua">Continua (ripeti sempre)</option>
+        <option value="singola" selected>Al cambio</option>
+        <option value="continua">Continua</option>
       </select>
     </div>
-    <div class="set-group"><label>Velocità voce: <span id="lblVel">1.0</span></label>
-      <input type="range" id="velocita" min="0.6" max="1.6" step="0.1" value="1.0" oninput="document.getElementById('lblVel').innerText=this.value">
+    <button class="ctrl-btn green" onclick="toggleSettings()">ALTRE IMPOSTAZIONI VOCE</button>
+    <div id="extra-settings">
+      <div class="set-group"><label>Pausa dopo lettura:</label>
+        <select id="intervallo">
+          <option value="300" selected>0,3 secondi</option>
+          <option value="600">0,6 secondi</option>
+          <option value="900">0,9 secondi</option>
+          <option value="1500">1,5 secondi</option>
+        </select>
+      </div>
+      <div class="set-group"><label>Velocità voce: <span id="lblVel">1.0</span></label>
+        <input type="range" id="velocita" min="0.6" max="1.6" step="0.1" value="1.0" oninput="document.getElementById('lblVel').innerText=this.value">
+      </div>
+      <div class="set-group"><label>Voce italiana (it-IT):</label><select id="selettoreVoce" onchange="parla('Voce selezionata', true)"></select></div>
     </div>
-    <div class="set-group"><label>Voce italiana (it-IT):</label><select id="selettoreVoce"></select></div>
   </div>
 </div>
 <script>
@@ -128,7 +132,7 @@ let voceAttiva = true, staParlando = false, inPausa = false, isPaused = false;
 let timerPausa = null, timerSicurezza = null, timerRiconnessione = null, bannerTimer = null;
 let ultimaFraseLetta = "", ultimaFraseDisponibile = "";
 let elencoVoci = [], dispositivoCorrente = null, riconnettiAttivo = false, wakeLock = null;
-let lastAmpGroup = "NONE", lastDiodeBeep = 0, activeCol = -1, lastUnit = "", lastRangeKey = "";
+let lastAmpGroup = "NONE", lastDiodeBeep = 0, activeCol = -1, lastUnit = "", lastRangeKey = "", lastModeVoice = "";
 let stats = { min: Infinity, max: -Infinity, sum: 0, count: 0 };
 window.onNewMeasurement = null;
 
@@ -232,16 +236,16 @@ function decodificaPacchetto(dataView) {
     raw[i] = (rev4(x & 0x0F) << 4) | rev4((x & 0xF0) >> 4);
   }
   const d = new Array(11).fill(0);
-  for (let i = 4; i < 11; i++) d[i] = ((raw[i - 1] & 0x0F) << 4) | ((raw[i] & 0xF0) >> 4);
+  for (let i = 3; i < 11; i++) d[i] = ((raw[i - 1] & 0x0F) << 4) | ((raw[i] & 0xF0) >> 4);
 
   const dpPos = (d[5] & 0x80) ? 1 : ((d[6] & 0x80) ? 2 : ((d[7] & 0x80) ? 3 : 0));
-  const numero = pulisciNumero((decodificaCifra(d[4], true) + decodificaCifra(d[5], false) + decodificaCifra(d[6], false) + decodificaCifra(d[7], false)).trim());
-  if (numero === "---") return;
+  const rawNumero = (decodificaCifra(d[4], true) + decodificaCifra(d[5], false) + decodificaCifra(d[6], false) + decodificaCifra(d[7], false)).trim();
+  const numero = pulisciNumero(rawNumero);
 
-  const b8 = d[8], b9 = d[9], b10 = d[10];
+  const b3 = d[3], b8 = d[8], b9 = d[9], b10 = d[10];
   let prefT = "", prefV = "", uniT = "", uniV = "", modT = "", modV = "", colIdx = 0, ampGroup = "NONE";
   const isCont = (b9 & 0x20) !== 0, isDiodo = (b8 & 0x10) !== 0;
-  const isAuto = (b8 & 0x04) !== 0 || (b8 & 0x08) !== 0;
+  const isAuto = (b3 & 0x20) !== 0 || (b3 & 0x10) !== 0 || (b8 & 0x04) !== 0 || (b8 & 0x08) !== 0 || rawNumero.toLowerCase().includes("auto");
 
   if (isCont) {
     uniT = "Ω"; uniV = "Ohm"; modT = " CONT"; modV = " Continuità"; colIdx = 3;
@@ -278,12 +282,12 @@ function decodificaPacchetto(dataView) {
 
   const symbolBase = (prefT + uniT + modT).trim() || "AUTO";
   const displaySymbol = (isAuto && symbolBase !== "AUTO") ? ("AUTO • " + symbolBase) : symbolBase;
-  const valNum = (numero === "OL") ? Infinity : parseFloat(numero.replace(",", "."));
+  const valNum = (numero === "OL" || numero === "---") ? Infinity : parseFloat(numero.replace(",", "."));
   const attuale = { valNum, displaySymbol, numero, dpPos, uniT, prefT, isAuto };
 
   let stabile = false;
   if (letturaPrecedente && letturaPrecedente.displaySymbol === attuale.displaySymbol && letturaPrecedente.dpPos === attuale.dpPos) {
-    if (numero === "OL" && letturaPrecedente.numero === "OL") stabile = true;
+    if (numero === letturaPrecedente.numero) stabile = true;
     else if (isFinite(valNum) && isFinite(letturaPrecedente.valNum)) {
       const diff = Math.abs(valNum - letturaPrecedente.valNum);
       const maxVal = Math.max(Math.abs(valNum), Math.abs(letturaPrecedente.valNum), 1);
@@ -296,16 +300,9 @@ function decodificaPacchetto(dataView) {
   if (lastUnit && symbolBase && lastUnit !== symbolBase) resetStats(true);
   lastUnit = symbolBase;
 
-  let rangeAnnounced = false;
-  const rangeKey = `${symbolBase}_${dpPos}_${isAuto}`;
-  if (lastRangeKey !== "" && lastRangeKey !== rangeKey) {
-    const rMsg = getPortataRange(dpPos, uniT, prefT, isAuto);
-    if (rMsg && ampGroup === lastAmpGroup) {
-      parla(rMsg, true);
-      rangeAnnounced = true;
-    }
-  }
-  lastRangeKey = rangeKey;
+  const voceUnita = (prefV + uniV + modV).trim();
+  const modeAnnouncement = (isAuto ? "Auto " : "") + (voceUnita || "ricerca automatica");
+  let prioritySpoken = false;
 
   if (ampGroup !== lastAmpGroup) {
     let msg = "";
@@ -318,9 +315,28 @@ function decodificaPacchetto(dataView) {
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => { b.style.display = "none"; }, 8000);
       parla(msg, true);
-      rangeAnnounced = true;
+      prioritySpoken = true;
     }
     lastAmpGroup = ampGroup;
+  }
+
+  if (modeAnnouncement !== lastModeVoice) {
+    if (!prioritySpoken) {
+      parla(modeAnnouncement, true);
+      prioritySpoken = true;
+    }
+    lastModeVoice = modeAnnouncement;
+    lastRangeKey = `${symbolBase}_${dpPos}_${isAuto}`;
+  } else {
+    const rangeKey = `${symbolBase}_${dpPos}_${isAuto}`;
+    if (lastRangeKey !== "" && lastRangeKey !== rangeKey) {
+      const rMsg = getPortataRange(dpPos, uniT, prefT, isAuto);
+      if (rMsg && !prioritySpoken) {
+        parla(rMsg, true);
+        prioritySpoken = true;
+      }
+    }
+    lastRangeKey = rangeKey;
   }
 
   const targetCol = isAuto ? 0 : colIdx;
@@ -330,7 +346,7 @@ function decodificaPacchetto(dataView) {
   }
 
   document.getElementById("mode-symbol").innerText = displaySymbol;
-  document.getElementById("main-value").innerText = numero;
+  document.getElementById("main-value").innerText = numero === "---" ? "AUTO" : numero;
 
   const pct = !isFinite(valNum) ? 100 : Math.min(100, Math.abs(valNum) / 60);
   document.getElementById("bar-fill").style.width = pct + "%";
@@ -348,7 +364,8 @@ function decodificaPacchetto(dataView) {
     if (Date.now() - lastDiodeBeep > 1200) { beep(2400, 0.15); lastDiodeBeep = Date.now(); }
   }
 
-  const voceUnita = (prefV + uniV + modV).trim();
+  if (numero === "---") return;
+
   let frase = "";
   if (numero === "OL") frase = isCont ? "Circuito aperto" : ("Fuori scala " + voceUnita).trim();
   else if (isDiodo && isFinite(valNum) && valNum >= 0 && valNum < 2) frase = Math.round(valNum * 1000) + " millivolt";
@@ -359,7 +376,7 @@ function decodificaPacchetto(dataView) {
     window.onNewMeasurement({ valStr: numero, unit: displaySymbol, spoken: frase, numVal: valNum, mode: displaySymbol });
   }
 
-  if (!rangeAnnounced && !staParlando && !inPausa) {
+  if (!prioritySpoken && !staParlando && !inPausa) {
     if (document.getElementById("ripetizione").value === "continua" || frase !== ultimaFraseLetta) parla(frase, false);
   }
 }
@@ -401,10 +418,11 @@ async function avviaGatt(device) {
   char.addEventListener("characteristicvaluechanged", (e) => decodificaPacchetto(e.target.value));
   document.getElementById("connect-screen").style.display = "none";
   document.getElementById("app").style.display = "flex";
-  document.getElementById("stato-conn").innerText = "ANENG 9002 v3.1 • CONNESSO";
+  document.getElementById("stato-conn").innerText = "ANENG 9002 v3.2 • CONNESSO";
   ultimaFraseLetta = "";
   letturaPrecedente = null;
   lastRangeKey = "";
+  lastModeVoice = "";
   parla("Multimetro collegato", true);
 }
 
