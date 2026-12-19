@@ -4,482 +4,1153 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#000000">
+<title>ANENG 9002 Parlante v3.3</title>
 <link rel="manifest" href="manifest.json">
-<title>ANENG 9002 Parlante v3.2</title>
+<link rel="icon" type="image/png" href="icona.png">
 <style>
-  * { box-sizing: border-box; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-  html, body { margin: 0; padding: 0; width: 100%; max-width: 100vw; min-height: 100vh; background: #000000; color: #FFD600; font-family: Arial, sans-serif; overflow-x: hidden; }
-  #connect-screen { position: fixed; inset: 0; background: #000000; z-index: 9999; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 12px; text-align: center; overflow-y: auto; gap: 10px; }
-  #btn-connect { width: 100%; flex: 1; min-height: 220px; background: #000000; color: #FFD600; border: 5px solid #FFD600; border-radius: 22px; font-size: clamp(1.4rem, 6.5vw, 2.2rem); font-weight: 900; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; cursor: pointer; padding: 12px; line-height: 1.15; }
-  #btn-connect:active { background: #FFD600; color: #000000; }
-  #connect-status { font-size: 1.05rem; color: #00E5FF; font-weight: bold; padding-bottom: 6px; }
-  #jack-banner { display: none; position: fixed; top: 0; left: 0; right: 0; background: #D50000; color: #FFFFFF; font-size: 1.35rem; font-weight: 900; text-align: center; padding: 14px 10px; z-index: 8000; border-bottom: 4px solid #FFD600; }
-  #app { display: none; flex-direction: column; width: 100%; padding: 6px; gap: 8px; }
-  .top-bar { text-align: center; font-size: 0.95rem; font-weight: 900; color: #00E5FF; padding: 2px 0; }
-  .matrix { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; width: 100%; }
-  .col { border: 1.5px solid #333333; border-radius: 5px; padding: 3px 1px; text-align: center; font-size: clamp(0.55rem, 2.3vw, 0.72rem); font-weight: bold; color: #777777; display: flex; flex-direction: column; justify-content: center; min-height: 46px; line-height: 1.1; overflow: hidden; }
-  .col.active { border: 2.5px solid #00E676; background: #002b14; color: #00E676; box-shadow: 0 0 8px #00E676; }
-  .display-box { border: 3.5px solid #00E5FF; border-radius: 14px; padding: 10px 6px; text-align: center; background: #000000; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  #mode-symbol { font-size: clamp(1.7rem, 7.5vw, 2.5rem); font-weight: 900; color: #00E5FF; letter-spacing: 0.5px; }
-  #main-value { font-size: clamp(3.1rem, 15.5vw, 4.6rem); font-weight: 900; color: #00E676; line-height: 1.05; }
-  .bar-container { width: 100%; height: 18px; border: 2px solid #FFD600; border-radius: 8px; margin-top: 6px; overflow: hidden; background: #111111; }
-  #bar-fill { height: 100%; width: 0%; background: #00E676; transition: width 0.15s linear; }
-  .stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; }
-  .stat-card { border: 2px solid #FFD600; border-radius: 8px; padding: 6px 2px; text-align: center; }
-  .stat-label { font-size: 0.85rem; color: #00E5FF; font-weight: bold; }
-  .stat-val { font-size: 1.15rem; color: #FFD600; font-weight: 900; margin-top: 2px; }
-  .btn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
-  button.ctrl-btn { background: #000000; color: #FFD600; border: 2.5px solid #FFD600; border-radius: 12px; padding: 14px 4px; font-size: clamp(1rem, 4.3vw, 1.3rem); font-weight: 900; cursor: pointer; width: 100%; }
-  button.ctrl-btn:active, button.ctrl-btn.paused { background: #FFD600; color: #000000; }
-  button.ctrl-btn.cyan { border-color: #00E5FF; color: #00E5FF; }
-  button.ctrl-btn.green { border-color: #00E676; color: #00E676; grid-column: span 2; }
-  .quick-settings { border: 2.5px solid #00E5FF; border-radius: 12px; padding: 8px; background: #000000; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-  .set-group { display: flex; flex-direction: column; gap: 4px; }
-  .set-group.full { grid-column: span 2; }
-  .set-group label { font-size: 0.95rem; font-weight: bold; color: #00E5FF; }
-  .set-group select, .set-group input { width: 100%; padding: 8px 6px; font-size: 1.05rem; font-weight: bold; background: #000000; color: #FFD600; border: 2px solid #FFD600; border-radius: 8px; }
-  #extra-settings { display: none; grid-column: span 2; flex-direction: column; gap: 8px; border-top: 1.5px solid #333333; padding-top: 8px; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #000000;
+    color: #FFFFFF;
+    font-family: system-ui, -apple-system, Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    user-select: none;
+  }
+
+  /* Schermata Avvio */
+  #startScreen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    border-bottom: 1px solid #444444;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #FFD600;
+  }
+  #btnConnect {
+    flex: 1;
+    width: 100%;
+    background-color: #FFD600;
+    color: #000000;
+    border: 3px solid #FFFFFF;
+    border-radius: 14px;
+    font-size: 2.1rem;
+    font-weight: 900;
+    padding: 20px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+  }
+  #btnConnect:active {
+    background-color: #00E676;
+  }
+  #btnConnect span.sub {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  #statusStart {
+    text-align: center;
+    font-size: 1.05rem;
+    color: #00E5FF;
+    padding: 6px;
+    font-weight: 700;
+  }
+
+  /* Schermata Principale */
+  #mainScreen {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  /* Banner Allarme Boccole */
+  #jackAlert {
+    display: none;
+    background-color: #D50000;
+    color: #FFFFFF;
+    border: 2px solid #FFD600;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    text-align: center;
+    animation: pulseAlert 0.8s infinite alternate;
+  }
+  @keyframes pulseAlert {
+    from { background-color: #D50000; }
+    to { background-color: #8E0000; }
+  }
+
+  /* Matrice 8 colonne ottimizzata */
+  .mode-matrix {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    width: 100%;
+  }
+  .mode-cell {
+    border: 1px solid #666666;
+    border-radius: 5px;
+    padding: 4px 1px;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #F5F5F5;
+    background-color: #0D0D0D;
+    line-height: 1.15;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 40px;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .mode-cell.active {
+    border: 1.5px solid #FFD600;
+    background-color: #262000;
+    color: #FFD600;
+    box-shadow: 0 0 6px rgba(255, 214, 0, 0.5);
+  }
+  .mode-cell.active.green {
+    border-color: #00E676;
+    background-color: #002613;
+    color: #00E676;
+    box-shadow: 0 0 6px rgba(0, 230, 118, 0.5);
+  }
+  .mode-cell.active.cyan {
+    border-color: #00E5FF;
+    background-color: #002226;
+    color: #00E5FF;
+    box-shadow: 0 0 6px rgba(0, 229, 255, 0.5);
+  }
+
+  /* Area Display + Bar Graph adattiva */
+  .display-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  @media (orientation: landscape) {
+    .display-wrapper {
+      flex-direction: row;
+      align-items: stretch;
+    }
+    .display-box {
+      flex: 2;
+    }
+    .bargraph-box {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+
+  .display-box {
+    border: 1px solid #FFD600;
+    border-radius: 10px;
+    padding: 8px 10px;
+    background-color: #050505;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .display-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #00E5FF;
+    margin-bottom: 2px;
+  }
+  .flags-row {
+    display: flex;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: #FFD600;
+  }
+  .display-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+  #valDisplay {
+    font-size: 3.4rem;
+    font-weight: 900;
+    color: #00E676;
+    letter-spacing: -1px;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  #unitDisplay {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #FFD600;
+  }
+
+  /* Bar Graph con Fondo Scala */
+  .bargraph-box {
+    border: 1px solid #555555;
+    border-radius: 8px;
+    padding: 6px 8px;
+    background-color: #0A0A0A;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .bar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+  #fullScaleLabel {
+    color: #FFD600;
+  }
+  .bar-track {
+    width: 100%;
+    height: 22px;
+    background-color: #1A1A1A;
+    border: 1px solid #777777;
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+  }
+  #barFill {
+    height: 100%;
+    width: 0%;
+    background-color: #00E676;
+    transition: width 0.08s linear, background-color 0.15s;
+  }
+  .bar-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: #CCCCCC;
+    font-weight: 700;
+  }
+
+  /* Controlli Ergonomici Subito Sotto Bar Graph */
+  .ergo-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border: 1px solid #444444;
+    border-radius: 8px;
+    padding: 6px;
+    background-color: #080808;
+  }
+  .ergo-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ergo-label {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #00E5FF;
+    min-width: 68px;
+  }
+  .seg-group {
+    display: flex;
+    flex: 1;
+    gap: 3px;
+  }
+  .seg-btn {
+    flex: 1;
+    background-color: #141414;
+    color: #FFFFFF;
+    border: 1px solid #666666;
+    border-radius: 6px;
+    padding: 8px 2px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .seg-btn.active {
+    background-color: #FFD600;
+    color: #000000;
+    border-color: #FFFFFF;
+  }
+
+  /* Pulsanti Operativi Principali */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .act-btn {
+    background-color: #161616;
+    color: #FFFFFF;
+    border: 1.5px solid #FFD600;
+    border-radius: 8px;
+    padding: 12px 6px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    cursor: pointer;
+    text-align: center;
+  }
+  .act-btn:active {
+    background-color: #333333;
+  }
+  .act-btn.paused {
+    background-color: #D50000;
+    color: #FFFFFF;
+    border-color: #FFFFFF;
+  }
+  .act-btn.toggle-on {
+    background-color: #00E5FF;
+    color: #000000;
+    border-color: #FFFFFF;
+  }
+
+  /* Pannelli a Scomparsa (STATS e IMPOSTAZIONI) */
+  .drawer-panel {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    border: 1.5px solid #00E5FF;
+    border-radius: 10px;
+    padding: 10px;
+    background-color: #0B0B0B;
+  }
+  .drawer-panel.open {
+    display: flex;
+  }
+  .drawer-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #00E5FF;
+    border-bottom: 1px solid #333333;
+    padding-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+  .stat-card {
+    border: 1px solid #555555;
+    border-radius: 6px;
+    padding: 6px 4px;
+    background-color: #121212;
+  }
+  .stat-card .lbl {
+    font-size: 0.8rem;
+    color: #FFD600;
+    font-weight: 800;
+  }
+  .stat-card .num {
+    font-size: 1.25rem;
+    color: #00E676;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+  .setting-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .setting-item label {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #FFD600;
+    display: flex;
+    justify-content: space-between;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 32px;
+    accent-color: #FFD600;
+    cursor: pointer;
+  }
+  select {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    background-color: #1A1A1A;
+    color: #FFFFFF;
+    border: 1px solid #FFD600;
+    border-radius: 6px;
+  }
 </style>
 </head>
-<body onclick="attivaSchermo()">
-<div id="connect-screen">
-  <button id="btn-connect" onclick="connettiManuale()">
-    <span style="font-size:0.95rem; color:#00E5FF;">ANENG 9002 v3.2</span>
-    <span>COLLEGA<br>BLUETOOTH<br>DMM</span>
-    <span style="font-size:0.95rem; color:#00E676;">TOCCA QUI PER INIZIARE</span>
+<body>
+
+<!-- SCHERMATA AVVIO -->
+<div id="startScreen">
+  <div class="header-bar">
+    <span>ANENG 9002 PARLANTE v3.3</span>
+    <span id="wakeBadge">SCHERMO ATTIVO</span>
+  </div>
+  <button id="btnConnect" onclick="connectBLE()">
+    <span>COLLEGA BLUETOOTH DMM</span>
+    <span class="sub">TOCCA QUI PER INIZIARE</span>
   </button>
-  <div id="connect-status">Pronto v3.2. Tieni premuto SEL/BT sul tester.</div>
+  <div id="statusStart">Pronto v3.3. Tieni premuto SEL/BT sul tester.</div>
 </div>
-<div id="jack-banner" onclick="this.style.display='none'"></div>
-<div id="app">
-  <div class="top-bar" id="stato-conn">ANENG 9002 v3.2 • CONNESSO</div>
-  <div class="matrix">
-    <div class="col" id="col-0">AUTO</div>
-    <div class="col" id="col-1">VDC<br>VAC</div>
-    <div class="col" id="col-2">mVDC<br>mVAC<br>°C °F</div>
-    <div class="col" id="col-3">Ω<br>DIODI<br>nF/µF</div>
-    <div class="col" id="col-4">Hz<br>%</div>
-    <div class="col" id="col-5">A DC<br>A AC</div>
-    <div class="col" id="col-6">mA DC<br>mA AC</div>
-    <div class="col" id="col-7">µA DC<br>µA AC</div>
+
+<!-- SCHERMATA PRINCIPALE -->
+<div id="mainScreen">
+  <div class="header-bar">
+    <span>ANENG 9002 v3.3 • CONNESSO</span>
+    <span id="connStatus" style="color:#00E676;">● LIVE</span>
   </div>
-  <div class="display-box">
-    <div id="mode-symbol">IN ATTESA</div>
-    <div id="main-value">----</div>
-    <div class="bar-container"><div id="bar-fill"></div></div>
+
+  <div id="jackAlert">ATTENZIONE BOCCOLE!</div>
+
+  <!-- MATRICE 8 COLONNE OTTIMIZZATA -->
+  <div class="mode-matrix" id="modeMatrix">
+    <div class="mode-cell" id="col-auto">AUTO</div>
+    <div class="mode-cell" id="col-v">V DC<br>V AC</div>
+    <div class="mode-cell" id="col-mv">mV<br>°C °F</div>
+    <div class="mode-cell" id="col-ohm">Ω •|•<br>nF µF</div>
+    <div class="mode-cell" id="col-hz">Hz<br>%</div>
+    <div class="mode-cell" id="col-a">A DC<br>A AC</div>
+    <div class="mode-cell" id="col-ma">mA DC<br>mA AC</div>
+    <div class="mode-cell" id="col-ua">µA DC<br>µA AC</div>
   </div>
-  <div class="stats-row" onclick="speakStats()">
-    <div class="stat-card"><div class="stat-label">MIN</div><div class="stat-val" id="stat-min">--</div></div>
-    <div class="stat-card"><div class="stat-label">MAX</div><div class="stat-val" id="stat-max">--</div></div>
-    <div class="stat-card"><div class="stat-label">MEDIA</div><div class="stat-val" id="stat-avg">--</div></div>
-  </div>
-  <div class="btn-grid">
-    <button class="ctrl-btn" id="btn-pause" onclick="togglePause()">PAUSA</button>
-    <button class="ctrl-btn cyan" onclick="rilegiSubito()">RILEGGI ORA</button>
-    <button class="ctrl-btn" onclick="speakStats()">LEGGI STATS</button>
-    <button class="ctrl-btn" onclick="resetStats()">AZZERA STATS</button>
-  </div>
-  <div class="quick-settings">
-    <div class="set-group"><label>Decimali voce:</label>
-      <select id="decimali" onchange="ultimaFraseLetta=''">
-        <option value="0" selected>0 (Interi)</option>
-        <option value="1">1 decimale</option>
-        <option value="2">2 decimali</option>
-        <option value="3">3 decimali</option>
-        <option value="4">4 decimali</option>
-        <option value="all">Tutte</option>
-      </select>
-    </div>
-    <div class="set-group"><label>Ripetizione:</label>
-      <select id="ripetizione" onchange="ultimaFraseLetta=''">
-        <option value="singola" selected>Al cambio</option>
-        <option value="continua">Continua</option>
-      </select>
-    </div>
-    <button class="ctrl-btn green" onclick="toggleSettings()">ALTRE IMPOSTAZIONI VOCE</button>
-    <div id="extra-settings">
-      <div class="set-group"><label>Pausa dopo lettura:</label>
-        <select id="intervallo">
-          <option value="300" selected>0,3 secondi</option>
-          <option value="600">0,6 secondi</option>
-          <option value="900">0,9 secondi</option>
-          <option value="1500">1,5 secondi</option>
-        </select>
+
+  <!-- DISPLAY + BAR GRAPH CON FONDO SCALA -->
+  <div class="display-wrapper">
+    <div class="display-box">
+      <div class="display-top">
+        <span id="modeBanner">AUTO</span>
+        <div class="flags-row">
+          <span id="flagHold" style="display:none;">HOLD</span>
+          <span id="flagRel" style="display:none;">REL</span>
+          <span id="flagMinMax" style="display:none;"></span>
+        </div>
       </div>
-      <div class="set-group"><label>Velocità voce: <span id="lblVel">1.0</span></label>
-        <input type="range" id="velocita" min="0.6" max="1.6" step="0.1" value="1.0" oninput="document.getElementById('lblVel').innerText=this.value">
+      <div class="display-main">
+        <span id="valDisplay">----</span>
+        <span id="unitDisplay"></span>
       </div>
-      <div class="set-group"><label>Voce italiana (it-IT):</label><select id="selettoreVoce" onchange="parla('Voce selezionata', true)"></select></div>
+    </div>
+
+    <div class="bargraph-box">
+      <div class="bar-header">
+        <span>BARRA ANALOGICA</span>
+        <span id="fullScaleLabel">Fondo scala: --</span>
+      </div>
+      <div class="bar-track">
+        <div id="barFill"></div>
+      </div>
+      <div class="bar-ticks">
+        <span>0</span>
+        <span>25%</span>
+        <span>50%</span>
+        <span>75%</span>
+        <span id="tickMax">MAX</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLLI ERGONOMICI SUBITO SOTTO BAR GRAPH -->
+  <div class="ergo-panel">
+    <div class="ergo-row">
+      <span class="ergo-label">DECIMALI</span>
+      <div class="seg-group" id="decGroup">
+        <button class="seg-btn" data-dec="0" onclick="setDecimals(0)">0</button>
+        <button class="seg-btn" data-dec="1" onclick="setDecimals(1)">1</button>
+        <button class="seg-btn" data-dec="2" onclick="setDecimals(2)">2</button>
+        <button class="seg-btn active" data-dec="-1" onclick="setDecimals(-1)">Tutte</button>
+      </div>
+    </div>
+    <div class="ergo-row">
+      <span class="ergo-label">VOCE</span>
+      <div class="seg-group" id="repGroup">
+        <button class="seg-btn active" data-rep="change" onclick="setRepeat('change')">Al cambio</button>
+        <button class="seg-btn" data-rep="continuous" onclick="setRepeat('continuous')">Continua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PULSANTI OPERATIVI ESSENZIALI -->
+  <div class="action-grid">
+    <button class="act-btn" id="btnPause" onclick="togglePause()">PAUSA VOCE</button>
+    <button class="act-btn" id="btnReadNow" onclick="readNow()">RILEGGI ORA</button>
+    <button class="act-btn" id="btnToggleStats" onclick="toggleDrawer('statsDrawer', 'btnToggleStats')">STATS (MIN/MAX)</button>
+    <button class="act-btn" id="btnToggleSettings" onclick="toggleDrawer('settingsDrawer', 'btnToggleSettings')">IMPOSTAZIONI</button>
+  </div>
+
+  <!-- SOTTOMENU STATS A SCOMPARSA -->
+  <div class="drawer-panel" id="statsDrawer">
+    <div class="drawer-title">
+      <span>STATISTICHE SESSIONE</span>
+      <span style="font-size:0.85rem; color:#FFD600;">Pronto per Grafico</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="lbl">MIN</div>
+        <div class="num" id="statMin">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">MAX</div>
+        <div class="num" id="statMax">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">MEDIA</div>
+        <div class="num" id="statAvg">--</div>
+      </div>
+    </div>
+    <div class="action-grid">
+      <button class="act-btn" onclick="speakStats()">LEGGI STATS</button>
+      <button class="act-btn" onclick="resetStats()">AZZERA STATS</button>
+    </div>
+  </div>
+
+  <!-- SOTTOMENU IMPOSTAZIONI A SCOMPARSA -->
+  <div class="drawer-panel" id="settingsDrawer">
+    <div class="drawer-title">
+      <span>IMPOSTAZIONI VOCE</span>
+    </div>
+    <div class="setting-item">
+      <label for="rateSlider">
+        <span>Velocità di dizione:</span>
+        <span id="rateVal" style="color:#00E676;">1.2x</span>
+      </label>
+      <input type="range" id="rateSlider" min="0.8" max="2.2" step="0.1" value="1.2" oninput="updateRate(this.value)">
+    </div>
+    <div class="setting-item">
+      <label>Pausa minima tra letture:</label>
+      <div class="seg-group" id="pauseGroup">
+        <button class="seg-btn active" data-ms="200" onclick="setPauseMs(200)">0,2s</button>
+        <button class="seg-btn" data-ms="500" onclick="setPauseMs(500)">0,5s</button>
+        <button class="seg-btn" data-ms="900" onclick="setPauseMs(900)">0,9s</button>
+        <button class="seg-btn" data-ms="1500" onclick="setPauseMs(1500)">1,5s</button>
+      </div>
+    </div>
+    <div class="setting-item">
+      <label for="voiceSelect">Voce Italiana:</label>
+      <select id="voiceSelect" onchange="selectVoice(this.value)"></select>
     </div>
   </div>
 </div>
+
 <script>
+// === CONFIGURAZIONE PROTOCOLLO ANENG AN9002 ===
+const SERVICE_UUID = 0xfff0;
+const CHAR_UUID = 0xfff4;
+const XOR_KEY = [0x41, 0x21, 0x73, 0x55, 0xA2, 0xC1, 0x32, 0x71, 0x66, 0xAA, 0x3B];
+
+// Stato Applicazione
+let bleDevice = null;
+let bleChar = null;
+let isPaused = false;
+let decimalPref = -1; // -1 = tutte, 0, 1, 2
+let repeatMode = 'change'; // 'change' | 'continuous'
+let speechRate = 1.2;
+let minPauseMs = 200;
+let selectedVoiceURI = null;
+let italianVoices = [];
+
+// Stato Misure e Annunci
+let lastSpokenText = '';
+let lastSpokenTime = 0;
+let lastModeKey = '';
+let lastScaleKey = '';
+let currentReading = null;
+let alertTimer = null;
+let lastDiodeBeep = 0;
+
+// Statistiche
+let statMin = Infinity;
+let statMax = -Infinity;
+let statSum = 0;
+let statCount = 0;
+
+// Audio Context per Bip Diodi
 let audioCtx = null;
-function beep(freq = 2200, dur = 0.15) {
+
+// === WAKE LOCK (SOSPENSIONE SPEGNIMENTO SCHERMO) ===
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      document.getElementById('wakeBadge').textContent = 'SCHERMO SEMPRE ACCESO';
+      wakeLock.addEventListener('release', () => {
+        document.getElementById('wakeBadge').textContent = 'SCHERMO ATTIVO';
+      });
+    }
+  } catch (err) {
+    console.warn('WakeLock non disponibile:', err);
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    requestWakeLock();
+  }
+});
+
+// === INIZIALIZZAZIONE VOCI ===
+function loadVoices() {
+  const voices = window.speechSynthesis.getVoices();
+  italianVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('it'));
+  const sel = document.getElementById('voiceSelect');
+  sel.innerHTML = '';
+  const list = italianVoices.length > 0 ? italianVoices : voices;
+  list.forEach((v, idx) => {
+    const opt = document.createElement('option');
+    opt.value = v.voiceURI;
+    opt.textContent = v.name + ' (' + v.lang + ')';
+    sel.appendChild(opt);
+    if (idx === 0 && !selectedVoiceURI) {
+      selectedVoiceURI = v.voiceURI;
+    }
+  });
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+}
+
+function speak(text, interrupt = false) {
+  if (!('speechSynthesis' in window) || !text) return;
+  if (interrupt) {
+    window.speechSynthesis.cancel();
+  }
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'it-IT';
+  utt.rate = speechRate;
+  if (selectedVoiceURI) {
+    const v = window.speechSynthesis.getVoices().find(item => item.voiceURI === selectedVoiceURI);
+    if (v) utt.voice = v;
+  }
+  window.speechSynthesis.speak(utt);
+  lastSpokenText = text;
+  lastSpokenTime = Date.now();
+}
+
+function beepDiode() {
+  const now = Date.now();
+  if (now - lastDiodeBeep < 600) return;
+  lastDiodeBeep = now;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.type = 'sine'; osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(2200, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.14);
   } catch (e) {}
 }
 
-let voceAttiva = true, staParlando = false, inPausa = false, isPaused = false;
-let timerPausa = null, timerSicurezza = null, timerRiconnessione = null, bannerTimer = null;
-let ultimaFraseLetta = "", ultimaFraseDisponibile = "";
-let elencoVoci = [], dispositivoCorrente = null, riconnettiAttivo = false, wakeLock = null;
-let lastAmpGroup = "NONE", lastDiodeBeep = 0, activeCol = -1, lastUnit = "", lastRangeKey = "", lastModeVoice = "";
-let stats = { min: Infinity, max: -Infinity, sum: 0, count: 0 };
-window.onNewMeasurement = null;
-
-async function attivaSchermo() {
-  if (!("wakeLock" in navigator)) return;
-  try {
-    if (wakeLock === null || wakeLock.released) {
-      wakeLock = await navigator.wakeLock.request("screen");
-    }
-  } catch (err) {}
-}
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") attivaSchermo(); });
-
-function caricaVoci() {
-  const vociDisp = window.speechSynthesis.getVoices();
-  if (!vociDisp.length) return;
-  const select = document.getElementById("selettoreVoce");
-  const prec = select.value;
-  select.innerHTML = "";
-  const it = vociDisp.filter(v => v.lang.toLowerCase().includes("it"));
-  elencoVoci = it.length > 0 ? it : vociDisp;
-  elencoVoci.forEach((v, i) => {
-    const opt = document.createElement("option");
-    opt.value = i; opt.textContent = v.name; select.appendChild(opt);
+// === GESTIONE UI E CONTROLLI ===
+function setDecimals(d) {
+  decimalPref = d;
+  document.querySelectorAll('#decGroup .seg-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.dec, 10) === d);
   });
-  if (prec && select.options[prec]) select.value = prec;
-}
-window.speechSynthesis.onvoiceschanged = caricaVoci;
-caricaVoci();
-
-function parla(testo, forza) {
-  if (!testo || (!voceAttiva && !forza)) return;
-  if (forza) {
-    window.speechSynthesis.cancel();
-    clearTimeout(timerPausa); clearTimeout(timerSicurezza);
-    staParlando = false; inPausa = false;
-  } else if (staParlando || inPausa) return;
-
-  staParlando = true;
-  ultimaFraseLetta = testo;
-  const msg = new SpeechSynthesisUtterance(testo);
-  msg.lang = "it-IT";
-  msg.rate = parseFloat(document.getElementById("velocita").value);
-  const idx = document.getElementById("selettoreVoce").value;
-  if (elencoVoci[idx]) msg.voice = elencoVoci[idx];
-
-  const fine = () => {
-    clearTimeout(timerSicurezza);
-    staParlando = false; inPausa = true;
-    clearTimeout(timerPausa);
-    timerPausa = setTimeout(() => { inPausa = false; }, parseInt(document.getElementById("intervallo").value));
-  };
-  msg.onend = fine; msg.onerror = fine;
-  clearTimeout(timerSicurezza);
-  timerSicurezza = setTimeout(fine, 5000);
-  window.speechSynthesis.speak(msg);
+  if (currentReading) {
+    speak(buildSpeechText(currentReading), true);
+  }
 }
 
-function rilegiSubito() { parla(ultimaFraseDisponibile || "Nessuna misura disponibile", true); }
-
-function formattaNumeroPerVoce(numDisp) {
-  if (numDisp === "OL" || numDisp === "---") return numDisp;
-  const dec = document.getElementById("decimali").value;
-  if (dec === "all") return numDisp;
-  const num = parseFloat(numDisp.replace(",", "."));
-  if (isNaN(num)) return numDisp;
-  return Number(num.toFixed(parseInt(dec))).toString().replace(".", ",");
+function setRepeat(mode) {
+  repeatMode = mode;
+  document.querySelectorAll('#repGroup .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.rep === mode);
+  });
+  speak(mode === 'continuous' ? 'Lettura continua' : 'Lettura al cambio', true);
 }
 
-const XOR_KEY = [0x41, 0x21, 0x73, 0x55, 0xA2, 0xC1, 0x32, 0x71, 0x66, 0xAA, 0x3B];
-function rev4(n) { return ((n & 1) << 3) | ((n & 2) << 1) | ((n & 4) >> 1) | ((n & 8) >> 3); }
-const CIFRE_7SEG = { 0x00:"", 0x7D:"0", 0x05:"1", 0x5B:"2", 0x1F:"3", 0x27:"4", 0x3E:"5", 0x7E:"6", 0x15:"7", 0x7F:"8", 0x3F:"9", 0x68:"L", 0x77:"A", 0x4C:"u", 0x6A:"t", 0x4E:"o" };
-
-function decodificaCifra(b, prima) {
-  const pref = (b & 0x80) ? (prima ? "-" : ",") : "";
-  const ch = CIFRE_7SEG[b & 0x7F];
-  return pref + (ch !== undefined ? ch : "");
-}
-function pulisciNumero(s) {
-  if (!s || s === "-") return "---";
-  if (s.includes("L")) return "OL";
-  return s.replace(/^(-?)0+(?=\d)/, "$1");
+function updateRate(val) {
+  speechRate = parseFloat(val);
+  document.getElementById('rateVal').textContent = speechRate.toFixed(1) + 'x';
 }
 
-function getPortataRange(dpPos, uniT, prefT, isAuto) {
-  if (isAuto || !uniT || uniT === "%" || uniT === "°C" || uniT === "°F") return "";
-  const scala = { 1: "6", 2: "60", 3: "600", 0: "1000" }[dpPos];
-  if (!scala) return "";
-  const uMap = { "V":"volt", "A":"ampere", "Ω":"ohm", "F":"farad", "Hz":"hertz" };
-  const pMap = { "m":"milli ", "µ":"micro ", "n":"nano ", "k":"kilo ", "M":"mega " };
-  return `Portata ${scala} ${(pMap[prefT]||"")}${uMap[uniT]||uniT}`;
+function setPauseMs(ms) {
+  minPauseMs = ms;
+  document.querySelectorAll('#pauseGroup .seg-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.ms, 10) === ms);
+  });
 }
 
-let letturaPrecedente = null;
-
-function decodificaPacchetto(dataView) {
-  if (isPaused || dataView.byteLength < 11) return;
-  const raw = new Array(11);
-  for (let i = 0; i < 11; i++) {
-    const x = dataView.getUint8(i) ^ XOR_KEY[i];
-    raw[i] = (rev4(x & 0x0F) << 4) | rev4((x & 0xF0) >> 4);
-  }
-  const d = new Array(11).fill(0);
-  for (let i = 3; i < 11; i++) d[i] = ((raw[i - 1] & 0x0F) << 4) | ((raw[i] & 0xF0) >> 4);
-
-  const dpPos = (d[5] & 0x80) ? 1 : ((d[6] & 0x80) ? 2 : ((d[7] & 0x80) ? 3 : 0));
-  const rawNumero = (decodificaCifra(d[4], true) + decodificaCifra(d[5], false) + decodificaCifra(d[6], false) + decodificaCifra(d[7], false)).trim();
-  const numero = pulisciNumero(rawNumero);
-
-  const b3 = d[3], b8 = d[8], b9 = d[9], b10 = d[10];
-  let prefT = "", prefV = "", uniT = "", uniV = "", modT = "", modV = "", colIdx = 0, ampGroup = "NONE";
-  const isCont = (b9 & 0x20) !== 0, isDiodo = (b8 & 0x10) !== 0;
-  const isAuto = (b3 & 0x20) !== 0 || (b3 & 0x10) !== 0 || (b8 & 0x04) !== 0 || (b8 & 0x08) !== 0 || rawNumero.toLowerCase().includes("auto");
-
-  if (isCont) {
-    uniT = "Ω"; uniV = "Ohm"; modT = " CONT"; modV = " Continuità"; colIdx = 3;
-  } else if (isDiodo) {
-    uniT = "V"; uniV = "Volt"; modT = " DIODO"; modV = " prova diodi"; colIdx = 3;
-  } else if (b9 & 0x04) {
-    if (b9 & 0x01) { prefT = "M"; prefV = "mega "; } else if (b9 & 0x02) { prefT = "k"; prefV = "kilo "; }
-    uniT = "Ω"; uniV = "Ohm"; colIdx = 3;
-  } else if (b10 & 0x80) {
-    if (b10 & 0x40) { prefT = "m"; prefV = "milli "; colIdx = 2; } else { colIdx = 1; }
-    uniT = "V"; uniV = "Volt";
-    modT = (b8 & 0x01) ? "AC" : "DC";
-    modV = (b8 & 0x01) ? " alternata" : " continua";
-  } else if ((b10 & 0x10) || (b10 & 0x01) || (b10 & 0x02)) {
-    if (b10 & 0x01) { prefT = "m"; prefV = "milli "; colIdx = 6; ampGroup = "mA"; }
-    else if (b10 & 0x02) { prefT = "µ"; prefV = "micro "; colIdx = 7; ampGroup = "mA"; }
-    else { colIdx = 5; ampGroup = "A"; }
-    uniT = "A"; uniV = "Ampere";
-    modT = (b8 & 0x01) ? "AC" : "DC";
-    modV = (b8 & 0x01) ? " alternata" : " continua";
-  } else if ((b9 & 0x10) || (b9 & 0x40) || (b9 & 0x80)) {
-    if (b9 & 0x40) { prefT = "µ"; prefV = "micro "; } else if (b9 & 0x80) { prefT = "n"; prefV = "nano "; }
-    uniT = "F"; uniV = "Farad"; colIdx = 3;
-  } else if (b9 & 0x08) {
-    if (b9 & 0x01) { prefT = "M"; prefV = "mega "; } else if (b9 & 0x02) { prefT = "k"; prefV = "kilo "; }
-    uniT = "Hz"; uniV = "Hertz"; colIdx = 4;
-  } else if (b8 & 0x02) {
-    uniT = "%"; uniV = "per cento"; colIdx = 4;
-  } else if (b8 & 0x20) {
-    uniT = "°C"; uniV = "gradi Celsius"; colIdx = 2;
-  } else if (b8 & 0x40) {
-    uniT = "°F"; uniV = "gradi Fahrenheit"; colIdx = 2;
-  }
-
-  const symbolBase = (prefT + uniT + modT).trim() || "AUTO";
-  const displaySymbol = (isAuto && symbolBase !== "AUTO") ? ("AUTO • " + symbolBase) : symbolBase;
-  const valNum = (numero === "OL" || numero === "---") ? Infinity : parseFloat(numero.replace(",", "."));
-  const attuale = { valNum, displaySymbol, numero, dpPos, uniT, prefT, isAuto };
-
-  let stabile = false;
-  if (letturaPrecedente && letturaPrecedente.displaySymbol === attuale.displaySymbol && letturaPrecedente.dpPos === attuale.dpPos) {
-    if (numero === letturaPrecedente.numero) stabile = true;
-    else if (isFinite(valNum) && isFinite(letturaPrecedente.valNum)) {
-      const diff = Math.abs(valNum - letturaPrecedente.valNum);
-      const maxVal = Math.max(Math.abs(valNum), Math.abs(letturaPrecedente.valNum), 1);
-      if (diff / maxVal <= 0.05) stabile = true;
-    }
-  }
-  letturaPrecedente = attuale;
-  if (!stabile) return;
-
-  if (lastUnit && symbolBase && lastUnit !== symbolBase) resetStats(true);
-  lastUnit = symbolBase;
-
-  const voceUnita = (prefV + uniV + modV).trim();
-  const modeAnnouncement = (isAuto ? "Auto " : "") + (voceUnita || "ricerca automatica");
-  let prioritySpoken = false;
-
-  if (ampGroup !== lastAmpGroup) {
-    let msg = "";
-    if (ampGroup === "A") msg = "ATTENZIONE: SPOSTA IL PUNTALE ROSSO NELLA BOCCOLA 10 AMPERE";
-    else if (ampGroup === "mA") msg = "ATTENZIONE: SPOSTA IL PUNTALE ROSSO NELLA BOCCOLA MILLIAMPERE";
-    else if (lastAmpGroup !== "NONE" && ampGroup === "NONE") msg = "ATTENZIONE: RIMUOVI IL PUNTALE DALLE BOCCOLE AMPEROMETRICHE";
-    if (msg) {
-      const b = document.getElementById("jack-banner");
-      b.innerText = msg; b.style.display = "block";
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => { b.style.display = "none"; }, 8000);
-      parla(msg, true);
-      prioritySpoken = true;
-    }
-    lastAmpGroup = ampGroup;
-  }
-
-  if (modeAnnouncement !== lastModeVoice) {
-    if (!prioritySpoken) {
-      parla(modeAnnouncement, true);
-      prioritySpoken = true;
-    }
-    lastModeVoice = modeAnnouncement;
-    lastRangeKey = `${symbolBase}_${dpPos}_${isAuto}`;
-  } else {
-    const rangeKey = `${symbolBase}_${dpPos}_${isAuto}`;
-    if (lastRangeKey !== "" && lastRangeKey !== rangeKey) {
-      const rMsg = getPortataRange(dpPos, uniT, prefT, isAuto);
-      if (rMsg && !prioritySpoken) {
-        parla(rMsg, true);
-        prioritySpoken = true;
-      }
-    }
-    lastRangeKey = rangeKey;
-  }
-
-  const targetCol = isAuto ? 0 : colIdx;
-  if (targetCol !== activeCol) {
-    document.querySelectorAll(".col").forEach((el, i) => el.classList.toggle("active", i === targetCol));
-    activeCol = targetCol;
-  }
-
-  document.getElementById("mode-symbol").innerText = displaySymbol;
-  document.getElementById("main-value").innerText = numero === "---" ? "AUTO" : numero;
-
-  const pct = !isFinite(valNum) ? 100 : Math.min(100, Math.abs(valNum) / 60);
-  document.getElementById("bar-fill").style.width = pct + "%";
-
-  if (isFinite(valNum)) {
-    if (valNum < stats.min) stats.min = valNum;
-    if (valNum > stats.max) stats.max = valNum;
-    stats.sum += valNum; stats.count++;
-    document.getElementById("stat-min").innerText = stats.min.toFixed(2).replace(".", ",");
-    document.getElementById("stat-max").innerText = stats.max.toFixed(2).replace(".", ",");
-    document.getElementById("stat-avg").innerText = (stats.sum / stats.count).toFixed(2).replace(".", ",");
-  }
-
-  if (isDiodo && isFinite(valNum) && valNum >= 0.04 && valNum <= 0.85) {
-    if (Date.now() - lastDiodeBeep > 1200) { beep(2400, 0.15); lastDiodeBeep = Date.now(); }
-  }
-
-  if (numero === "---") return;
-
-  let frase = "";
-  if (numero === "OL") frase = isCont ? "Circuito aperto" : ("Fuori scala " + voceUnita).trim();
-  else if (isDiodo && isFinite(valNum) && valNum >= 0 && valNum < 2) frase = Math.round(valNum * 1000) + " millivolt";
-  else frase = (formattaNumeroPerVoce(numero) + " " + voceUnita).trim();
-
-  ultimaFraseDisponibile = frase;
-  if (typeof window.onNewMeasurement === "function") {
-    window.onNewMeasurement({ valStr: numero, unit: displaySymbol, spoken: frase, numVal: valNum, mode: displaySymbol });
-  }
-
-  if (!prioritySpoken && !staParlando && !inPausa) {
-    if (document.getElementById("ripetizione").value === "continua" || frase !== ultimaFraseLetta) parla(frase, false);
-  }
+function selectVoice(uri) {
+  selectedVoiceURI = uri;
+  speak('Voce selezionata', true);
 }
 
 function togglePause() {
   isPaused = !isPaused;
-  const btn = document.getElementById("btn-pause");
-  btn.classList.toggle("paused", isPaused);
-  btn.innerText = isPaused ? "RIPRENDI" : "PAUSA";
-  parla(isPaused ? "Pausa attiva" : "Misurazione ripresa", true);
+  const btn = document.getElementById('btnPause');
+  if (isPaused) {
+    window.speechSynthesis.cancel();
+    btn.textContent = 'RIPRENDI VOCE';
+    btn.classList.add('paused');
+  } else {
+    btn.textContent = 'PAUSA VOCE';
+    btn.classList.remove('paused');
+    speak('Voce attiva', true);
+  }
+}
+
+function readNow() {
+  if (currentReading) {
+    speak(buildSpeechText(currentReading), true);
+  } else {
+    speak('In attesa di misura', true);
+  }
+}
+
+function toggleDrawer(drawerId, btnId) {
+  const drawer = document.getElementById(drawerId);
+  const btn = document.getElementById(btnId);
+  const isOpen = drawer.classList.contains('open');
+  document.querySelectorAll('.drawer-panel').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.action-grid .act-btn').forEach(b => b.classList.remove('toggle-on'));
+  if (!isOpen) {
+    drawer.classList.add('open');
+    btn.classList.add('toggle-on');
+  }
+}
+
+function resetStats() {
+  statMin = Infinity;
+  statMax = -Infinity;
+  statSum = 0;
+  statCount = 0;
+  document.getElementById('statMin').textContent = '--';
+  document.getElementById('statMax').textContent = '--';
+  document.getElementById('statAvg').textContent = '--';
+  speak('Statistiche azzerate', true);
 }
 
 function speakStats() {
-  if (stats.count === 0) { parla("Nessun dato registrato", true); return; }
-  const dec = document.getElementById("decimali").value;
-  const d = (dec === "all" || parseInt(dec) > 2) ? 2 : parseInt(dec);
-  const txt = `Minimo ${stats.min.toFixed(d)}, Massimo ${stats.max.toFixed(d)}, Media ${(stats.sum / stats.count).toFixed(d)}`.replace(/\./g, " virgola ");
-  parla(txt, true);
+  if (statCount === 0) {
+    speak('Nessuna statistica disponibile', true);
+    return;
+  }
+  const avg = (statSum / statCount).toFixed(2).replace('.', ',');
+  const minS = statMin.toString().replace('.', ',');
+  const maxS = statMax.toString().replace('.', ',');
+  const unitS = currentReading ? currentReading.spokenUnit : '';
+  speak(`Minimo ${minS}, Massimo ${maxS}, Media ${avg} ${unitS}`, true);
 }
 
-function resetStats(silent = false) {
-  stats = { min: Infinity, max: -Infinity, sum: 0, count: 0 };
-  document.getElementById("stat-min").innerText = "--";
-  document.getElementById("stat-max").innerText = "--";
-  document.getElementById("stat-avg").innerText = "--";
-  if (!silent) parla("Statistiche azzerate", true);
-}
-
-function toggleSettings() {
-  const p = document.getElementById("settings-panel");
-  p.style.display = p.style.display === "flex" ? "none" : "flex";
-}
-
-async function avviaGatt(device) {
-  const server = await device.gatt.connect();
-  const service = await server.getPrimaryService(0xfff0);
-  const char = await service.getCharacteristic(0xfff4);
-  await char.startNotifications();
-  char.addEventListener("characteristicvaluechanged", (e) => decodificaPacchetto(e.target.value));
-  document.getElementById("connect-screen").style.display = "none";
-  document.getElementById("app").style.display = "flex";
-  document.getElementById("stato-conn").innerText = "ANENG 9002 v3.2 • CONNESSO";
-  ultimaFraseLetta = "";
-  letturaPrecedente = null;
-  lastRangeKey = "";
-  lastModeVoice = "";
-  parla("Multimetro collegato", true);
-}
-
-function programmaRiconnessione() {
-  if (!riconnettiAttivo || !dispositivoCorrente) return;
-  clearTimeout(timerRiconnessione);
-  timerRiconnessione = setTimeout(async () => {
-    try {
-      document.getElementById("stato-conn").innerText = "RICONNESSIONE...";
-      await avviaGatt(dispositivoCorrente);
-    } catch (e) { programmaRiconnessione(); }
-  }, 2000);
-}
-
-async function connettiManuale() {
+// === CONNESSIONE BLUETOOTH ===
+async function tryAutoReconnect() {
+  if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
   try {
-    beep(1800, 0.1);
-    attivaSchermo();
-    caricaVoci();
-    riconnettiAttivo = true;
-    document.getElementById("connect-status").innerText = "Ricerca Bluetooth DMM...";
-    parla("Ricerca multimetro", true);
-    const device = await navigator.bluetooth.requestDevice({
-      filters: [{ name: "Bluetooth DMM" }, { namePrefix: "Bluetooth" }],
-      optionalServices: [0xfff0, "0000fff0-0000-1000-8000-00805f9b34fb"]
-    });
-    dispositivoCorrente = device;
-    device.addEventListener("gattserverdisconnected", () => {
-      document.getElementById("stato-conn").innerText = "DISCONNESSO...";
-      parla("Multimetro disconnesso", true);
-      programmaRiconnessione();
-    });
-    await avviaGatt(device);
-  } catch (err) {
-    document.getElementById("connect-status").innerText = "Connessione annullata. Tocca per riprovare.";
-    parla("Connessione annullata", true);
+    const devices = await navigator.bluetooth.getDevices();
+    const dmm = devices.find(d => d.name && d.name.includes('Bluetooth DMM'));
+    if (dmm) {
+      document.getElementById('statusStart').textContent = 'Riconnessione automatica in corso...';
+      await setupDevice(dmm);
+    }
+  } catch (e) {
+    console.log('Auto-reconnect non riuscito:', e);
   }
 }
 
-window.addEventListener("load", async () => {
-  caricaVoci();
-  attivaSchermo();
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+async function connectBLE() {
+  requestWakeLock();
+  if (!navigator.bluetooth) {
+    document.getElementById('statusStart').textContent = 'Bluetooth Web non supportato su questo browser.';
+    speak('Bluetooth non supportato', true);
+    return;
   }
-  if (navigator.bluetooth && navigator.bluetooth.getDevices) {
-    try {
-      const devices = await navigator.bluetooth.getDevices();
-      const dmm = devices.find(d => d.name && d.name.includes("Bluetooth DMM"));
-      if (dmm) {
-        dispositivoCorrente = dmm;
-        riconnettiAttivo = true;
-        dmm.addEventListener("gattserverdisconnected", programmaRiconnessione);
-        await avviaGatt(dmm);
-      }
-    } catch (e) {}
+  try {
+    document.getElementById('statusStart').textContent = 'Ricerca Bluetooth DMM...';
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: 'Bluetooth DMM' }, { services: [SERVICE_UUID] }],
+      optionalServices: [SERVICE_UUID]
+    });
+    await setupDevice(device);
+  } catch (err) {
+    document.getElementById('statusStart').textContent = 'Connessione annullata o tester spento.';
+    speak('Connessione non riuscita', true);
   }
+}
+
+async function setupDevice(device) {
+  bleDevice = device;
+  bleDevice.addEventListener('gattserverdisconnected', () => {
+    document.getElementById('connStatus').textContent = '● SCOLLEGATO';
+    document.getElementById('connStatus').style.color = '#FF1744';
+    speak('Tester scollegato', true);
+  });
+  const server = await bleDevice.gatt.connect();
+  const service = await server.getPrimaryService(SERVICE_UUID);
+  bleChar = await service.getCharacteristic(CHAR_UUID);
+  await bleChar.startNotifications();
+  bleChar.addEventListener('characteristicvaluechanged', handleNotification);
+
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('mainScreen').style.display = 'flex';
+  document.getElementById('connStatus').textContent = '● LIVE';
+  document.getElementById('connStatus').style.color = '#00E676';
+  requestWakeLock();
+  speak('Tester connesso', true);
+}
+
+// === DECODIFICA PACCHETTO ANENG AN9002 (11 BYTE) ===
+function rev4(n) {
+  return ((n & 1) << 3) | ((n & 2) << 1) | ((n & 4) >> 1) | ((n & 8) >> 3);
+}
+
+const DIGIT_MAP = {
+  0x00: ' ', 0x7D: '0', 0x05: '1', 0x5B: '2', 0x1F: '3',
+  0x27: '4', 0x3E: '5', 0x7E: '6', 0x15: '7', 0x7F: '8',
+  0x3F: '9', 0x68: 'L', 0x78: 'C', 0x7A: 'E', 0x6A: 'F',
+  0x02: '-', 0x4E: 'S', 0x67: 'H', 0x6D: 'U'
+};
+
+function decodePacket(dataView) {
+  if (dataView.byteLength < 11) return null;
+  const raw = new Uint8Array(11);
+  for (let i = 0; i < 11; i++) {
+    raw[i] = dataView.getUint8(i) ^ XOR_KEY[i];
+  }
+
+  // Ricostruzione byte con nibble rev4 + shift tipico protocollo AN9002/FS9922-DMM4 BLE
+  const b = new Uint8Array(11);
+  for (let i = 0; i < 11; i++) {
+    const hi = rev4((raw[i] >> 4) & 0x0F);
+    const lo = rev4(raw[i] & 0x0F);
+    b[i] = (lo << 4) | hi;
+  }
+
+  // Flag stato e modalità (Byte 1, 2, 7, 8, 9, 10)
+  const isAC = Boolean(b[1] & 0x08);
+  const isDC = Boolean(b[1] & 0x04);
+  const isAuto = Boolean(b[1] & 0x02);
+  const isHold = Boolean(b[8] & 0x02);
+  const isRel = Boolean(b[8] & 0x08);
+  const isMax = Boolean(b[8] & 0x04);
+  const isMin = Boolean(b[8] & 0x01);
+
+  // Estrazione 4 cifre LCD (Byte 3, 4, 5, 6)
+  const isNeg = Boolean(b[3] & 0x80);
+  const d1 = DIGIT_MAP[b[3] & 0x7F] || '?';
+  const dp1 = Boolean(b[4] & 0x80);
+  const d2 = DIGIT_MAP[b[4] & 0x7F] || '?';
+  const dp2 = Boolean(b[5] & 0x80);
+  const d3 = DIGIT_MAP[b[5] & 0x7F] || '?';
+  const dp3 = Boolean(b[6] & 0x80);
+  const d4 = DIGIT_MAP[b[6] & 0x7F] || '?';
+
+  let valStr = (isNeg ? '-' : '') + d1 + (dp1 ? '.' : '') + d2 + (dp2 ? '.' : '') + d3 + (dp3 ? '.' : '') + d4;
+  valStr = valStr.replace(/\s+/g, '');
+
+  // Unità e prefissi (Byte 7, 8, 9, 10)
+  const isNano = Boolean(b[7] & 0x02);
+  const isMicro = Boolean(b[7] & 0x80);
+  const isMilli = Boolean(b[7] & 0x40);
+  const isKilo = Boolean(b[7] & 0x20);
+  const isMega = Boolean(b[7] & 0x10);
+  const isDiode = Boolean(b[7] & 0x04);
+  const isBeep = Boolean(b[7] & 0x08);
+
+  const isVolt = Boolean(b[9] & 0x80);
+  const isAmp = Boolean(b[9] & 0x40);
+  const isOhm = Boolean(b[9] & 0x20);
+  const isFarad = Boolean(b[9] & 0x10);
+  const isHz = Boolean(b[9] & 0x08);
+  const isPercent = Boolean(b[9] & 0x04);
+  const isTempC = Boolean(b[9] & 0x02);
+  const isTempF = Boolean(b[9] & 0x01);
+
+  let prefix = '';
+  let spokenPrefix = '';
+  if (isNano) { prefix = 'n'; spokenPrefix = 'nano'; }
+  else if (isMicro) { prefix = 'µ'; spokenPrefix = 'micro'; }
+  else if (isMilli) { prefix = 'm'; spokenPrefix = 'milli'; }
+  else if (isKilo) { prefix = 'k'; spokenPrefix = 'kilo'; }
+  else if (isMega) { prefix = 'M'; spokenPrefix = 'mega'; }
+
+  let baseUnit = '';
+  let spokenBase = '';
+  let colId = 'col-auto';
+  let modeName = '';
+
+  if (isVolt) {
+    baseUnit = 'V';
+    spokenBase = 'volt';
+    colId = isMilli ? 'col-mv' : 'col-v';
+    modeName = (isMilli ? 'mV' : 'V') + (isAC ? ' AC' : (isDC ? ' DC' : ''));
+  } else if (isAmp) {
+    baseUnit = 'A';
+    spokenBase = 'ampere';
+    if (isMicro) colId = 'col-ua';
+    else if (isMilli) colId = 'col-ma';
+    else colId = 'col-a';
+    modeName = prefix + 'A' + (isAC ? ' AC' : (isDC ? ' DC' : ''));
+  } else if (isOhm) {
+    baseUnit = 'Ω';
+    spokenBase = 'ohm';
+    colId = 'col-ohm';
+    modeName = isBeep ? 'CONTINUITÀ' : 'RESISTENZA';
+  } else if (isDiode) {
+    baseUnit = 'V';
+    spokenBase = 'volt diodo';
+    colId = 'col-ohm';
+    modeName = 'PROVA DIODI';
+  } else if (isFarad) {
+    baseUnit = 'F';
+    spokenBase = 'farad';
+    colId = 'col-ohm';
+    modeName = 'CAPACITÀ';
+  } else if (isHz) {
+    baseUnit = 'Hz';
+    spokenBase = 'hertz';
+    colId = 'col-hz';
+    modeName = 'FREQUENZA';
+  } else if (isPercent) {
+    baseUnit = '%';
+    spokenBase = 'percento';
+    colId = 'col-hz';
+    modeName = 'DUTY CYCLE';
+  } else if (isTempC) {
+    baseUnit = '°C';
+    spokenBase = 'gradi celsius';
+    colId = 'col-mv';
+    modeName = 'TEMPERATURA °C';
+  } else if (isTempF) {
+    baseUnit = '°F';
+    spokenBase = 'gradi fahrenheit';
+    colId = 'col-mv';
+    modeName = 'TEMPERATURA °F';
+  }
+
+  if (isAuto && !modeName) {
+    modeName = 'AUTO';
+  }
+
+  const displayUnit = prefix + baseUnit + (isAC ? ' AC' : (isDC ? ' DC' : ''));
+  const spokenUnit = spokenPrefix + spokenBase + (isAC ? ' alternata' : (isDC ? ' continua' : ''));
+
+  // Calcolo Fondo Scala (6000 count AN9002) dalla posizione della virgola
+  let fullScaleText = '6000 count';
+  let fullScaleNum = 6000;
+  let numVal = parseFloat(valStr);
+  const isOL = valStr.includes('L');
+
+  if (dp1) {
+    fullScaleNum = 6;
+    fullScaleText = '6 ' + prefix + baseUnit;
+  } else if (dp2) {
+    fullScaleNum = 60;
+    fullScaleText = '60 ' + prefix + baseUnit;
+  } else if (dp3) {
+    fullScaleNum = 600;
+    fullScaleText = '600 ' + prefix + baseUnit;
+  } else {
+    fullScaleNum = 6000;
+    fullScaleText = '6000 ' + prefix + baseUnit;
+  }
+
+  // Calcolo percentuale barra 0..6000
+  let barPct = 0;
+  if (isOL) {
+    barPct = 100;
+  } else if (!isNaN(numVal) && fullScaleNum > 0) {
+    barPct = Math.min(100, Math.max(0, (Math.abs(numVal) / fullScaleNum) * 100));
+  }
+
+  return {
+    valStr,
+    numVal,
+    isOL,
+    displayUnit,
+    spokenUnit,
+    prefix,
+    baseUnit,
+    colId,
+    modeName,
+    isAuto,
+    isHold,
+    isRel,
+    isMax,
+    isMin,
+    isDiode,
+    isAmp,
+    isMilli,
+    isMicro,
+    fullScaleText,
+    barPct,
+    scaleKey: `${dp1}-${dp2}-${dp3}-${prefix}${baseUnit}`
+  };
+}
+
+// === GESTIONE NOTIFICHE BLE E AGGIORNAMENTO UI ===
+function handleNotification(event) {
+  const data = decodePacket(event.target.value);
+  if (!data) return;
+  currentReading = data;
+
+  // 1. Aggiorna Matrice 8 Colonne
+  document.querySelectorAll('.mode-cell').forEach(c => {
+    c.classList.remove('active', 'green', 'cyan');
+  });
+  if (data.isAuto) {
+    document.getElementById('col-auto').classList.add('active');
+  }
+  const activeCol = document.getElementById(data.colId);
+  if (activeCol && data.colId !== 'col-auto') {
+    activeCol.classList.add('active');
+    if (data.colId === 'col-v' || data.colId === 'col-mv') activeCol.classList.add('green');
+    if (data.colId === 'col-ohm' || data.colId === 'col-hz') activeCol.classList.add('cyan');
+  }
+
+  // 2. Aggiorna Display e Banner Modalità
+  const bannerTxt = (data.isAuto ? 'AUTO • ' : '') + (data.modeName || 'MISURA');
+  document.getElementById('modeBanner').textContent = bannerTxt;
+  document.getElementById('valDisplay').textContent = data.valStr;
+  document.getElementById('unitDisplay').textContent = data.displayUnit;
+
+  document.getElementById('flagHold').style.display = data.isHold ? 'inline' : 'none';
+  document.getElementById('flagRel').style.display = data.isRel ? 'inline' : 'none';
+  const mmEl = document.getElementById('flagMinMax');
+  if (data.isMax) { mmEl.textContent = 'MAX'; mmEl.style.display = 'inline'; }
+  else if (data.isMin) { mmEl.textContent = 'MIN'; mmEl.style.display = 'inline'; }
+  else { mmEl.style.display = 'none'; }
+
+  // 3. Aggiorna Bar Graph e Fondo Scala
+  document.getElementById('fullScaleLabel').textContent = 'Fondo scala: ' + data.fullScaleText;
+  document.getElementById('tickMax').textContent = data.fullScaleText;
+  const barFill = document.getElementById('barFill');
+  barFill.style.width = data.barPct.toFixed(1) + '%';
+  barFill.style.backgroundColor = data.isOL ? '#FF1744' : (data.barPct > 85 ? '#FFD600' : '#00E676');
+
+  // 4. Aggiorna Statistiche & Gancio Futuro Grafico
+  if (!data.isOL && !isNaN(data.numVal)) {
+    if (data.numVal < statMin) statMin = data.numVal;
+    if (data.numVal > statMax) statMax = data.numVal;
+    statSum += data.numVal;
+    statCount++;
+    document.getElementById('statMin').textContent = statMin;
+    document.getElementById('statMax').textContent = statMax;
+    document.getElementById('statAvg').textContent = (statSum / statCount).toFixed(2);
+
+    if (typeof window.onNewMeasurement === 'function') {
+      window.onNewMeasurement(data);
+    }
+  }
+
+  // 5. Bip Prova Diodi (0.04V - 0.85V)
+  if (data.isDiode && !data.isOL && data.numVal >= 0.04 && data.numVal <= 0.85) {
+    beepDiode();
+  }
+
+  // 6. Annuncio Cambio Funzione / Boccole / Portata
+  const modeKey = bannerTxt;
+  if (modeKey !== lastModeKey) {
+    const prevMode = lastModeKey;
+    lastModeKey = modeKey;
+    lastScaleKey = data.scaleKey;
+    checkJackSafety(data, prevMode);
+    if (!isPaused) {
+      speak(bannerTxt, true);
+    }
+    return;
+  }
+
+  if (data.scaleKey !== lastScaleKey) {
+    lastScaleKey = data.scaleKey;
+    if (!isPaused && !data.isAuto) {
+      speak('Portata ' + data.fullScaleText, true);
+    }
+    return;
+  }
+
+  // 7. Lettura Vocale Misura
+  if (isPaused) return;
+  const speechStr = buildSpeechText(data);
+  const now = Date.now();
+  if (now - lastSpokenTime < minPauseMs) return;
+
+  if (repeatMode === 'continuous') {
+    if (!window.speechSynthesis.speaking) {
+      speak(speechStr, false);
+    }
+  } else {
+    if (speechStr !== lastSpokenText && !window.speechSynthesis.speaking) {
+      speak(speechStr, false);
+    }
+  }
+}
+
+function checkJackSafety(data, prevMode) {
+  let msg = '';
+  if (data.isAmp && !data.isMilli && !data.isMicro) {
+    msg = 'ATTENZIONE! Puntale rosso su boccola 10 Ampere';
+  } else if (data.isAmp && (data.isMilli || data.isMicro)) {
+    msg = 'ATTENZIONE! Puntale rosso su boccola milliAmpere';
+  } else if (prevMode && prevMode.includes('A') && !data.isAmp) {
+    msg = 'ATTENZIONE! Sposta puntale rosso su boccola Volt Ohm';
+  }
+
+  if (msg) {
+    const banner = document.getElementById('jackAlert');
+    banner.textContent = msg;
+    banner.style.display = 'block';
+    speak(msg, true);
+    clearTimeout(alertTimer);
+    alertTimer = setTimeout(() => {
+      banner.style.display = 'none';
+    }, 8000);
+  }
+}
+
+function buildSpeechText(data) {
+  if (data.isOL) return 'Fuori scala';
+  if (isNaN(data.numVal)) return data.valStr + ' ' + data.spokenUnit;
+
+  let valToSpeak = data.numVal;
+  if (data.isDiode && valToSpeak > 0 && valToSpeak < 1.0) {
+    const mv = Math.round(valToSpeak * 1000);
+    return `${mv} millivolt`;
+  }
+
+  let formatted = '';
+  if (decimalPref >= 0) {
+    formatted = valToSpeak.toFixed(decimalPref);
+  } else {
+    formatted = data.valStr;
+  }
+  formatted = formatted.replace('-', 'meno ').replace('.', ' virgola ');
+  return `${formatted} ${data.spokenUnit}`;
+}
+
+window.addEventListener('load', () => {
+  requestWakeLock();
+  tryAutoReconnect();
 });
 </script>
 </body>
