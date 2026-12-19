@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icona.png">
-<title>ANENG 9002 Parlante v3.4</title>
+<title>ANENG 9002 Parlante v3.5</title>
 <style>
   * { box-sizing: border-box; touch-action: manipulation; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
   html, body { width: 100%; max-width: 100vw; min-height: 100vh; background: #000000; color: #FFFFFF; font-family: Arial, sans-serif; overflow-x: hidden; }
-  
+
   /* Schermata Avvio */
   #connect-screen { position: fixed; inset: 0; background: #000000; z-index: 9999; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 10px; text-align: center; gap: 10px; }
   #btn-connect { width: 100%; flex: 1; min-height: 220px; background: #000000; color: #FFD600; border: 4px solid #FFD600; border-radius: 20px; font-size: clamp(1.4rem, 6vw, 2.2rem); font-weight: 900; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; cursor: pointer; padding: 12px; line-height: 1.15; }
@@ -18,86 +18,104 @@
   #connect-status { font-size: 1rem; color: #00E5FF; font-weight: bold; padding-bottom: 4px; }
 
   /* Banner Allarme Boccole */
-  #jack-banner { display: none; position: fixed; top: 0; left: 0; right: 0; background: #D50000; color: #FFFFFF; font-size: 1.25rem; font-weight: 900; text-align: center; padding: 14px 10px; z-index: 8000; border-bottom: 4px solid #FFD600; }
+  #jack-banner { display: none; position: fixed; top: 0; left: 0; right: 0; background: #D50000; color: #FFFFFF; font-size: 1.2rem; font-weight: 900; text-align: center; padding: 12px 8px; z-index: 8000; border-bottom: 4px solid #FFD600; }
 
   /* Contenitore Principale */
-  #app { display: none; flex-direction: column; width: 100%; padding: 6px; gap: 6px; }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 900; color: #00E5FF; padding: 2px 4px; border-bottom: 1px solid #333333; }
+  #app { display: none; flex-direction: column; width: 100%; padding: 5px; gap: 5px; }
 
-  /* Matrice 8 Colonne Ottimizzata (cornici sottili, testi luminosi, colori attivi) */
+  /* Barra superiore su 1 sola riga */
+  .top-bar { display: flex; justify-content: space-between; align-items: center; font-size: clamp(0.72rem, 3.2vw, 0.9rem); font-weight: 900; color: #00E5FF; padding: 2px 2px; border-bottom: 1px solid #333333; white-space: nowrap; overflow: hidden; }
+  #wake-badge { color: #00E676; }
+
+  /* Matrice 8 Colonne Ottimizzata (niente sillabazioni, testi luminosi, cornice sottile) */
   .matrix { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; width: 100%; }
-  .col { border: 1px solid #555555; border-radius: 5px; padding: 3px 1px; text-align: center; font-size: clamp(0.55rem, 2.2vw, 0.75rem); font-weight: 800; color: #F0F0F0; background: #0A0A0A; display: flex; flex-direction: column; justify-content: center; min-height: 44px; line-height: 1.1; overflow: hidden; word-break: break-word; }
+  .col { border: 1px solid #555555; border-radius: 4px; padding: 3px 1px; text-align: center; font-size: clamp(0.54rem, 2.3vw, 0.76rem); font-weight: 900; color: #FFFFFF; background: #0A0A0A; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 44px; line-height: 1.15; overflow: hidden; white-space: nowrap; }
   .col.active { border: 1.5px solid #FFD600; background: #292200; color: #FFD600; box-shadow: 0 0 6px rgba(255, 214, 0, 0.5); }
   .col.active.c-green { border-color: #00E676; background: #002914; color: #00E676; box-shadow: 0 0 6px rgba(0, 230, 118, 0.5); }
   .col.active.c-cyan { border-color: #00E5FF; background: #002429; color: #00E5FF; box-shadow: 0 0 6px rgba(0, 229, 255, 0.5); }
   .col.active.c-red { border-color: #FF5252; background: #2B0000; color: #FF5252; box-shadow: 0 0 6px rgba(255, 82, 82, 0.5); }
 
-  /* Wrapper Display + Bar Graph (Verticale: impilati | Orizzontale: affiancati) */
-  .display-wrapper { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  /* Wrapper Display + Bar Graph */
+  .display-wrapper { display: flex; flex-direction: column; gap: 5px; width: 100%; }
   @media (orientation: landscape) {
     .display-wrapper { flex-direction: row; align-items: stretch; }
-    .display-box { flex: 1.6; }
+    .display-box { flex: 1.5; }
     .bar-box { flex: 1; justify-content: center; }
   }
 
-  .display-box { border: 2px solid #00E5FF; border-radius: 12px; padding: 8px 6px; text-align: center; background: #000000; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-width: 0; }
-  #mode-symbol { font-size: clamp(1.3rem, 5.5vw, 2rem); font-weight: 900; color: #00E5FF; letter-spacing: 0.5px; word-break: break-word; }
-  #main-value { font-size: clamp(2.8rem, 14vw, 4.4rem); font-weight: 900; color: #00E676; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .display-box { border: 2px solid #00E5FF; border-radius: 10px; padding: 6px 6px; text-align: center; background: #000000; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-width: 0; }
+  #mode-symbol { font-size: clamp(1.2rem, 5.2vw, 1.9rem); font-weight: 900; color: #00E5FF; letter-spacing: 0.5px; }
+  #main-value { font-size: clamp(2.8rem, 14vw, 4.4rem); font-weight: 900; color: #00E676; line-height: 1.02; font-variant-numeric: tabular-nums; }
 
-  /* Bar Graph con Fondo Scala */
-  .bar-box { border: 1.5px solid #FFD600; border-radius: 10px; padding: 6px 8px; background: #080808; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .bar-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 0.85rem; font-weight: 800; color: #FFFFFF; }
+  /* Bar Graph con 3 valori intermedi proporzionati */
+  .bar-box { border: 1.5px solid #FFD600; border-radius: 10px; padding: 5px 7px; background: #080808; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .bar-header { display: flex; justify-content: space-between; align-items: center; font-size: clamp(0.75rem, 3.3vw, 0.9rem); font-weight: 900; color: #FFFFFF; }
   #full-scale-txt { color: #FFD600; }
-  .bar-container { width: 100%; height: 20px; border: 1.5px solid #888888; border-radius: 6px; overflow: hidden; background: #141414; }
+  .bar-container { width: 100%; height: 18px; border: 1.5px solid #888888; border-radius: 5px; overflow: hidden; background: #141414; }
   #bar-fill { height: 100%; width: 0%; background: #00E676; transition: width 0.12s linear, background-color 0.15s; }
-  .bar-ticks { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: bold; color: #CCCCCC; }
+  .bar-ticks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: clamp(0.68rem, 3vw, 0.82rem); font-weight: 800; color: #E0E0E0; text-align: center; }
+  .bar-ticks span:first-child { text-align: left; }
+  .bar-ticks span:last-child { text-align: right; color: #FFD600; }
 
-  /* Selettori Ergonomici Subito Sotto la Bar Graph (A prova di zoom Android) */
-  .ergo-settings { border: 1.5px solid #00E5FF; border-radius: 10px; padding: 6px; background: #050505; display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
-  .set-group { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .set-group label { font-size: 0.85rem; font-weight: 800; color: #00E5FF; }
-  .set-group select, .set-group input[type="range"] { width: 100%; padding: 8px 6px; font-size: 1rem; font-weight: 800; background: #000000; color: #FFD600; border: 1.5px solid #FFD600; border-radius: 8px; }
+  /* Griglia Unica Selettori (senza doppie cornici, salva spazio) */
+  .ergo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 100%; }
+  .set-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .set-cell label { font-size: clamp(0.75rem, 3.2vw, 0.88rem); font-weight: 900; color: #00E5FF; padding-left: 2px; white-space: nowrap; }
+  .set-cell select, .set-cell input[type="range"] { width: 100%; height: 42px; padding: 4px 6px; font-size: clamp(0.9rem, 3.8vw, 1.05rem); font-weight: 900; background: #0A0A0A; color: #FFD600; border: 1.5px solid #FFD600; border-radius: 8px; }
 
-  /* Griglia Pulsanti Principali */
-  .btn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
-  button.ctrl-btn { background: #0D0D0D; color: #FFD600; border: 2px solid #FFD600; border-radius: 10px; padding: 12px 4px; font-size: clamp(0.95rem, 4vw, 1.2rem); font-weight: 900; cursor: pointer; width: 100%; word-break: break-word; }
+  /* Griglia 4 Pulsanti Rettangolari Uniformi (stessa altezza compatta, zero parole spezzate) */
+  .btn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 100%; }
+  button.ctrl-btn { height: 46px; background: #0D0D0D; color: #FFD600; border: 1.5px solid #FFD600; border-radius: 8px; padding: 0 4px; font-size: clamp(0.85rem, 3.7vw, 1.05rem); font-weight: 900; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
   button.ctrl-btn:active, button.ctrl-btn.active-btn { background: #FFD600; color: #000000; }
   button.ctrl-btn.paused { background: #D50000; color: #FFFFFF; border-color: #FFFFFF; }
   button.ctrl-btn.cyan { border-color: #00E5FF; color: #00E5FF; }
   button.ctrl-btn.cyan.active-btn { background: #00E5FF; color: #000000; }
+  button.ctrl-btn.green { border-color: #00E676; color: #00E676; }
 
-  /* Pannelli a Scomparsa (STATS e IMPOSTAZIONI) */
-  .drawer { display: none; flex-direction: column; gap: 8px; border: 2px solid #00E5FF; border-radius: 10px; padding: 8px; background: #080808; width: 100%; }
-  .drawer-title { display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 900; color: #00E5FF; border-bottom: 1px solid #333333; padding-bottom: 4px; }
+  /* Pannelli a Scomparsa (STATS e OPZIONI) */
+  .drawer { display: none; flex-direction: column; gap: 6px; border: 1.5px solid #00E5FF; border-radius: 8px; padding: 7px; background: #080808; width: 100%; }
+  .drawer-title { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 900; color: #00E5FF; border-bottom: 1px solid #333333; padding-bottom: 3px; }
   .stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; }
-  .stat-card { border: 1.5px solid #FFD600; border-radius: 8px; padding: 6px 2px; text-align: center; background: #000000; }
-  .stat-label { font-size: 0.8rem; color: #00E5FF; font-weight: bold; }
-  .stat-val { font-size: 1.1rem; color: #FFD600; font-weight: 900; margin-top: 2px; }
+  .stat-card { border: 1.5px solid #FFD600; border-radius: 6px; padding: 4px 2px; text-align: center; background: #000000; }
+  .stat-label { font-size: 0.78rem; color: #00E5FF; font-weight: bold; }
+  .stat-val { font-size: 1.05rem; color: #FFD600; font-weight: 900; margin-top: 1px; }
+
+  /* VISTA QUADRANTE ANALOGICO AD AGO (TIPO TESTER ICE) */
+  #analog-screen { display: none; position: fixed; inset: 0; background: #000000; z-index: 7000; flex-direction: column; justify-content: space-between; padding: 6px; gap: 6px; }
+  .analog-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .analog-top button { width: auto; padding: 0 14px; height: 42px; }
+  #analog-range-lbl { font-size: clamp(0.85rem, 3.8vw, 1.1rem); font-weight: 900; color: #FFD600; text-align: right; }
+  .gauge-wrap { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; border: 1.5px solid #FFD600; border-radius: 12px; background: #060606; padding: 4px; }
+  #gauge-svg { width: 100%; height: 100%; max-height: 52vh; }
+  .analog-readout { border: 2px solid #00E5FF; border-radius: 10px; padding: 6px; text-align: center; background: #000000; }
+  #analog-mode { font-size: clamp(1.1rem, 4.5vw, 1.6rem); font-weight: 900; color: #00E5FF; }
+  #analog-val { font-size: clamp(2.6rem, 13vw, 4.2rem); font-weight: 900; color: #00E676; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .analog-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 </style>
 </head>
 <body onclick="attivaSchermo()">
 
 <div id="connect-screen">
   <button id="btn-connect" onclick="connettiManuale()">
-    <span style="font-size:0.95rem; color:#00E5FF;">ANENG 9002 v3.4</span>
+    <span style="font-size:0.95rem; color:#00E5FF;">ANENG 9002 v3.5</span>
     <span>COLLEGA<br>BLUETOOTH<br>DMM</span>
     <span style="font-size:0.95rem; color:#00E676;">TOCCA QUI PER INIZIARE</span>
   </button>
-  <div id="connect-status">Pronto v3.4. Tieni premuto SEL/BT sul tester.</div>
+  <div id="connect-status">Pronto v3.5. Tieni premuto SEL/BT sul tester.</div>
 </div>
 
 <div id="jack-banner" onclick="this.style.display='none'"></div>
 
 <div id="app">
   <div class="top-bar">
-    <span id="stato-conn">ANENG 9002 v3.4 • CONNESSO</span>
-    <span id="wake-badge" style="color:#00E676;">SCHERMO ATTIVO</span>
+    <span id="stato-conn">v3.5 • CONNESSO</span>
+    <span id="wake-badge">SCHERMO ATTIVO</span>
   </div>
 
-  <!-- MATRICE 8 COLONNE -->
+  <!-- MATRICE 8 COLONNE PULITA CON SIMBOLI -->
   <div class="matrix">
     <div class="col" id="col-0">AUTO</div>
-    <div class="col" id="col-1">VDC<br>VAC</div>
+    <div class="col" id="col-1">V DC<br>V AC</div>
     <div class="col" id="col-2">mV<br>°C °F</div>
     <div class="col" id="col-3">Ω •|•<br>nF µF</div>
     <div class="col" id="col-4">Hz<br>%</div>
@@ -106,7 +124,7 @@
     <div class="col" id="col-7">µA DC<br>µA AC</div>
   </div>
 
-  <!-- DISPLAY + BAR GRAPH CON FONDO SCALA -->
+  <!-- DISPLAY + BAR GRAPH CON 3 VALORI INTERMEDI -->
   <div class="display-wrapper">
     <div class="display-box">
       <div id="mode-symbol">IN ATTESA</div>
@@ -116,22 +134,22 @@
     <div class="bar-box">
       <div class="bar-header">
         <span>BARRA ANALOGICA</span>
-        <span id="full-scale-txt">Fondo scala: --</span>
+        <span id="full-scale-txt">Scala: --</span>
       </div>
       <div class="bar-container"><div id="bar-fill"></div></div>
       <div class="bar-ticks">
-        <span>0</span>
-        <span>25%</span>
-        <span>50%</span>
-        <span>75%</span>
-        <span id="tick-max">MAX</span>
+        <span id="tick-0">0</span>
+        <span id="tick-1">25%</span>
+        <span id="tick-2">50%</span>
+        <span id="tick-3">75%</span>
+        <span id="tick-4">MAX</span>
       </div>
     </div>
   </div>
 
-  <!-- CONTROLLI RAPIDI SUBITO SOTTO BAR GRAPH -->
-  <div class="ergo-settings">
-    <div class="set-group">
+  <!-- GRIGLIA UNICA SELETTORI (COMPATTA, ZERO DOPPIE CORNICI) -->
+  <div class="ergo-grid">
+    <div class="set-cell">
       <label for="decimali">Decimali voce:</label>
       <select id="decimali" onchange="ultimaFraseLetta=''">
         <option value="0" selected>0 (Interi)</option>
@@ -142,7 +160,7 @@
         <option value="all">Tutte</option>
       </select>
     </div>
-    <div class="set-group">
+    <div class="set-cell">
       <label for="ripetizione">Ripetizione voce:</label>
       <select id="ripetizione" onchange="ultimaFraseLetta=''">
         <option value="singola" selected>Al cambio</option>
@@ -151,57 +169,119 @@
     </div>
   </div>
 
-  <!-- PULSANTI OPERATIVI -->
+  <!-- 4 PULSANTI RETTANGOLARI UNIFORMI -->
   <div class="btn-grid">
     <button class="ctrl-btn" id="btn-pause" onclick="togglePause()">PAUSA</button>
-    <button class="ctrl-btn cyan" onclick="rilegiSubito()">RILEGGI ORA</button>
-    <button class="ctrl-btn" id="btn-stats" onclick="toggleDrawer('stats-drawer', 'btn-stats')">STATS (MIN/MAX)</button>
-    <button class="ctrl-btn cyan" id="btn-settings" onclick="toggleDrawer('settings-drawer', 'btn-settings')">IMPOSTAZIONI</button>
+    <button class="ctrl-btn cyan" onclick="rilegiSubito()">RILEGGI</button>
+    <button class="ctrl-btn green" onclick="apriQuadrante()">QUADRANTE AGO</button>
+    <button class="ctrl-btn cyan" id="btn-menu" onclick="toggleMenu()">STATS / OPZIONI</button>
   </div>
 
-  <!-- PANNELLO STATS A SCOMPARSA -->
-  <div class="drawer" id="stats-drawer">
+  <!-- PANNELLO UNICO STATS + OPZIONI A SCOMPARSA -->
+  <div class="drawer" id="menu-drawer">
     <div class="drawer-title">
-      <span>STATISTICHE SESSIONE</span>
-      <span style="color:#FFD600;">Pronto Grafico</span>
+      <span>MIN / MAX / MEDIA</span>
+      <span style="color:#FFD600;" onclick="speakStats()">[LEGGI VOCE]</span>
     </div>
-    <div class="stats-row">
+    <div class="stats-row" onclick="speakStats()">
       <div class="stat-card"><div class="stat-label">MIN</div><div class="stat-val" id="stat-min">--</div></div>
       <div class="stat-card"><div class="stat-label">MAX</div><div class="stat-val" id="stat-max">--</div></div>
       <div class="stat-card"><div class="stat-label">MEDIA</div><div class="stat-val" id="stat-avg">--</div></div>
     </div>
-    <div class="btn-grid">
-      <button class="ctrl-btn" onclick="speakStats()">LEGGI STATS</button>
-      <button class="ctrl-btn" onclick="resetStats()">AZZERA STATS</button>
-    </div>
-  </div>
+    <button class="ctrl-btn" style="height:38px;" onclick="resetStats()">AZZERA STATS</button>
 
-  <!-- PANNELLO IMPOSTAZIONI A SCOMPARSA -->
-  <div class="drawer" id="settings-drawer">
-    <div class="drawer-title">
+    <div class="drawer-title" style="margin-top:4px;">
       <span>IMPOSTAZIONI VOCE</span>
     </div>
-    <div class="set-group">
-      <label for="velocita">Velocità di dizione: <span id="lblVel" style="color:#00E676;">1.2x</span></label>
-      <input type="range" id="velocita" min="0.6" max="2.2" step="0.1" value="1.2" oninput="document.getElementById('lblVel').innerText=this.value+'x'">
+    <div class="ergo-grid">
+      <div class="set-cell">
+        <label for="velocita">Velocità: <span id="lblVel" style="color:#00E676;">1.2x</span></label>
+        <input type="range" id="velocita" min="0.6" max="2.2" step="0.1" value="1.2" oninput="document.getElementById('lblVel').innerText=parseFloat(this.value).toFixed(1)+'x'">
+      </div>
+      <div class="set-cell">
+        <label for="intervallo">Pausa lettura:</label>
+        <select id="intervallo">
+          <option value="200" selected>0,2 sec</option>
+          <option value="400">0,4 sec</option>
+          <option value="700">0,7 sec</option>
+          <option value="1200">1,2 sec</option>
+        </select>
+      </div>
     </div>
-    <div class="set-group">
-      <label for="intervallo">Pausa minima dopo lettura:</label>
-      <select id="intervallo">
-        <option value="200" selected>0,2 secondi</option>
-        <option value="400">0,4 secondi</option>
-        <option value="700">0,7 secondi</option>
-        <option value="1200">1,2 secondi</option>
-      </select>
-    </div>
-    <div class="set-group">
-      <label for="selettoreVoce">Voce italiana (it-IT):</label>
+    <div class="set-cell">
+      <label for="selettoreVoce">Voce italiana:</label>
       <select id="selettoreVoce" onchange="parla('Voce selezionata', true)"></select>
     </div>
   </div>
 </div>
 
+<!-- PAGINA DEDICATA: QUADRANTE ANALOGICO AD AGO GRANDE -->
+<div id="analog-screen">
+  <div class="analog-top">
+    <button class="ctrl-btn cyan" onclick="chiudiQuadrante()">← INDIETRO</button>
+    <div id="analog-range-lbl">Fondo scala: --</div>
+  </div>
+
+  <div class="gauge-wrap">
+    <svg id="gauge-svg" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid meet">
+      <!-- Arco di fondo -->
+      <path d="M 35 185 A 145 145 0 0 1 325 185" fill="none" stroke="#333333" stroke-width="16" stroke-linecap="round"/>
+      <!-- Arco colorato attivo -->
+      <path id="gauge-arc" d="M 35 185 A 145 145 0 0 1 325 185" fill="none" stroke="#00E676" stroke-width="10" stroke-linecap="round" stroke-dasharray="455.5" stroke-dashoffset="455.5"/>
+      <!-- Tacche principali e secondarie generate via JS -->
+      <g id="gauge-ticks"></g>
+      <!-- Etichette 5 valori scala -->
+      <text id="g-lbl-0" x="26" y="208" fill="#FFFFFF" font-size="15" font-weight="900" text-anchor="start">0</text>
+      <text id="g-lbl-1" x="68" y="96" fill="#00E5FF" font-size="15" font-weight="900" text-anchor="end">25%</text>
+      <text id="g-lbl-2" x="180" y="28" fill="#00E5FF" font-size="15" font-weight="900" text-anchor="middle">50%</text>
+      <text id="g-lbl-3" x="292" y="96" fill="#00E5FF" font-size="15" font-weight="900" text-anchor="start">75%</text>
+      <text id="g-lbl-4" x="334" y="208" fill="#FFD600" font-size="15" font-weight="900" text-anchor="end">MAX</text>
+      <!-- AGO / FRECCIA GIGANTE AD ALTO CONTRASTO -->
+      <g id="gauge-needle" transform="rotate(-90 180 185)">
+        <polygon points="180,32 171,185 189,185" fill="#FFD600" stroke="#000000" stroke-width="1.5"/>
+        <polygon points="180,32 167,62 193,62" fill="#FF1744"/>
+      </g>
+      <!-- Perno centrale -->
+      <circle cx="180" cy="185" r="14" fill="#FFD600" stroke="#000000" stroke-width="3"/>
+      <circle cx="180" cy="185" r="5" fill="#000000"/>
+    </svg>
+  </div>
+
+  <div class="analog-readout">
+    <div id="analog-mode">IN ATTESA</div>
+    <div id="analog-val">----</div>
+  </div>
+
+  <div class="analog-btns">
+    <button class="ctrl-btn" id="btn-pause-analog" onclick="togglePause()">PAUSA</button>
+    <button class="ctrl-btn cyan" onclick="rilegiSubito()">RILEGGI</button>
+  </div>
+</div>
+
 <script>
+// Costruzione tacche quadrante analogico
+(function initGaugeTicks() {
+  const g = document.getElementById("gauge-ticks");
+  const cx = 180, cy = 185, rOuter = 145;
+  for (let i = 0; i <= 20; i++) {
+    const ang = (-180 + i * 9) * Math.PI / 180;
+    const isMajor = (i % 5 === 0);
+    const rInner = isMajor ? 123 : 133;
+    const x1 = cx + rInner * Math.cos(ang);
+    const y1 = cy + rInner * Math.sin(ang);
+    const x2 = cx + rOuter * Math.cos(ang);
+    const y2 = cy + rOuter * Math.sin(ang);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", x1.toFixed(1));
+    line.setAttribute("y1", y1.toFixed(1));
+    line.setAttribute("x2", x2.toFixed(1));
+    line.setAttribute("y2", y2.toFixed(1));
+    line.setAttribute("stroke", isMajor ? "#FFD600" : "#888888");
+    line.setAttribute("stroke-width", isMajor ? "3.5" : "2");
+    g.appendChild(line);
+  }
+})();
+
 let audioCtx = null;
 function beep(freq = 2200, dur = 0.15) {
   try {
@@ -229,7 +309,7 @@ async function attivaSchermo() {
   try {
     if (wakeLock === null || wakeLock.released) {
       wakeLock = await navigator.wakeLock.request("screen");
-      document.getElementById("wake-badge").innerText = "SCHERMO SEMPRE ACCESO";
+      document.getElementById("wake-badge").innerText = "SCHERMO ACCESO";
     }
   } catch (err) {}
 }
@@ -307,14 +387,30 @@ function pulisciNumero(s) {
   return s.replace(/^(-?)0+(?=\d)/, "$1");
 }
 
+function fmtTick(val) {
+  return Number(val.toFixed(2)).toString().replace(".", ",");
+}
+
 function getInfoScala(dpPos, uniT, prefT) {
-  const scalaNum = { 1: 6, 2: 60, 3: 600, 0: 6000 }[dpPos] || 6000;
-  const scalaTxt = { 1: "6", 2: "60", 3: "600", 0: "1000" }[dpPos] || "6000";
+  // Su temperatura o percentuale usiamo scala 0..100%
+  if (!uniT || uniT === "%" || uniT === "°C" || uniT === "°F") {
+    return {
+      scalaNum: 100,
+      labelDisplay: uniT === "°C" ? "100 °C" : (uniT === "°F" ? "200 °F" : "100 %"),
+      labelVoce: "",
+      ticks: uniT === "°F" ? ["0", "50", "100", "150", "200 °F"] : ["0", "25", "50", "75", uniT === "°C" ? "100 °C" : "100%"]
+    };
+  }
+  const scalaNum = { 1: 6, 2: 60, 3: 600, 0: 1000 }[dpPos] || 6000;
+  const uFull = `${prefT}${uniT}`;
   const uMap = { "V":"volt", "A":"ampere", "Ω":"ohm", "F":"farad", "Hz":"hertz" };
   const pMap = { "m":"milli ", "µ":"micro ", "n":"nano ", "k":"kilo ", "M":"mega " };
-  const labelDisplay = uniT ? `${scalaTxt} ${prefT}${uniT}` : "6000 count";
-  const labelVoce = uniT ? `Portata ${scalaTxt} ${(pMap[prefT]||"")}${uMap[uniT]||uniT}` : "";
-  return { scalaNum, labelDisplay, labelVoce };
+  return {
+    scalaNum,
+    labelDisplay: `${scalaNum} ${uFull}`,
+    labelVoce: `Portata ${scalaNum} ${(pMap[prefT]||"")}${uMap[uniT]||uniT}`,
+    ticks: ["0", fmtTick(scalaNum * 0.25), fmtTick(scalaNum * 0.5), fmtTick(scalaNum * 0.75), `${scalaNum} ${uFull}`]
+  };
 }
 
 let letturaPrecedente = null;
@@ -422,7 +518,7 @@ function decodificaPacchetto(dataView) {
   } else {
     const rangeKey = `${symbolBase}_${dpPos}_${isAuto}`;
     if (lastRangeKey !== "" && lastRangeKey !== rangeKey) {
-      if (!isAuto && uniT && uniT !== "%" && uniT !== "°C" && uniT !== "°F" && infoScala.labelVoce && !prioritySpoken) {
+      if (!isAuto && infoScala.labelVoce && !prioritySpoken) {
         parla(infoScala.labelVoce, true);
         prioritySpoken = true;
       }
@@ -430,7 +526,7 @@ function decodificaPacchetto(dataView) {
     lastRangeKey = rangeKey;
   }
 
-  // Aggiornamento Matrice 8 Colonne con colori differenziati
+  // Aggiornamento Matrice 8 Colonne
   const targetCol = isAuto ? 0 : colIdx;
   if (targetCol !== activeCol) {
     document.querySelectorAll(".col").forEach((el, i) => {
@@ -445,16 +541,36 @@ function decodificaPacchetto(dataView) {
     activeCol = targetCol;
   }
 
-  // Aggiornamento Display e Bar Graph
+  // Aggiornamento Display Principale e Quadrante Analogico
+  const numText = numero === "---" ? "AUTO" : numero;
   document.getElementById("mode-symbol").innerText = displaySymbol;
-  document.getElementById("main-value").innerText = numero === "---" ? "AUTO" : numero;
+  document.getElementById("main-value").innerText = numText;
+  document.getElementById("analog-mode").innerText = displaySymbol;
+  document.getElementById("analog-val").innerText = numText;
 
-  document.getElementById("full-scale-txt").innerText = "Fondo scala: " + infoScala.labelDisplay;
-  document.getElementById("tick-max").innerText = infoScala.labelDisplay;
-  const pct = !isFinite(valNum) ? 100 : Math.min(100, (Math.abs(valNum) / infoScala.scalaNum) * 100);
+  // Aggiornamento Scala Bar Graph + Quadrante ad Ago
+  document.getElementById("full-scale-txt").innerText = "Scala: " + infoScala.labelDisplay;
+  document.getElementById("analog-range-lbl").innerText = "Scala: " + infoScala.labelDisplay;
+  for (let t = 0; t < 5; t++) {
+    document.getElementById("tick-" + t).innerText = infoScala.ticks[t];
+    document.getElementById("g-lbl-" + t).innerText = infoScala.ticks[t];
+  }
+
+  const maxS = (uniT === "°F") ? 200 : infoScala.scalaNum;
+  const pct = !isFinite(valNum) ? 100 : Math.min(100, Math.max(0, (Math.abs(valNum) / maxS) * 100));
+  const barColor = !isFinite(valNum) ? "#FF1744" : (pct > 85 ? "#FFD600" : "#00E676");
+
   const barFill = document.getElementById("bar-fill");
   barFill.style.width = pct.toFixed(1) + "%";
-  barFill.style.backgroundColor = !isFinite(valNum) ? "#FF1744" : (pct > 85 ? "#FFD600" : "#00E676");
+  barFill.style.backgroundColor = barColor;
+
+  // Rotazione Ago (-90° = 0%, +90° = 100%) e arco SVG
+  const deg = -90 + (pct / 100) * 180;
+  document.getElementById("gauge-needle").setAttribute("transform", `rotate(${deg.toFixed(1)} 180 185)`);
+  const dashOff = 455.5 * (1 - pct / 100);
+  const gArc = document.getElementById("gauge-arc");
+  gArc.setAttribute("stroke-dashoffset", dashOff.toFixed(1));
+  gArc.setAttribute("stroke", barColor);
 
   // Aggiornamento Statistiche
   if (isFinite(valNum)) {
@@ -490,9 +606,13 @@ function decodificaPacchetto(dataView) {
 
 function togglePause() {
   isPaused = !isPaused;
-  const btn = document.getElementById("btn-pause");
-  btn.classList.toggle("paused", isPaused);
-  btn.innerText = isPaused ? "RIPRENDI" : "PAUSA";
+  ["btn-pause", "btn-pause-analog"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) {
+      b.classList.toggle("paused", isPaused);
+      b.innerText = isPaused ? "RIPRENDI" : "PAUSA";
+    }
+  });
   parla(isPaused ? "Pausa attiva" : "Misurazione ripresa", true);
 }
 
@@ -512,16 +632,21 @@ function resetStats(silent = false) {
   if (!silent) parla("Statistiche azzerate", true);
 }
 
-function toggleDrawer(drawerId, btnId) {
-  const drawer = document.getElementById(drawerId);
-  const btn = document.getElementById(btnId);
+function toggleMenu() {
+  const drawer = document.getElementById("menu-drawer");
+  const btn = document.getElementById("btn-menu");
   const isOpen = drawer.style.display === "flex";
-  document.querySelectorAll(".drawer").forEach(d => d.style.display = "none");
-  document.querySelectorAll(".btn-grid .ctrl-btn").forEach(b => b.classList.remove("active-btn"));
-  if (!isOpen) {
-    drawer.style.display = "flex";
-    btn.classList.add("active-btn");
-  }
+  drawer.style.display = isOpen ? "none" : "flex";
+  btn.classList.toggle("active-btn", !isOpen);
+}
+
+function apriQuadrante() {
+  document.getElementById("analog-screen").style.display = "flex";
+  parla("Quadrante analogico", true);
+}
+
+function chiudiQuadrante() {
+  document.getElementById("analog-screen").style.display = "none";
 }
 
 async function avviaGatt(device) {
@@ -532,7 +657,7 @@ async function avviaGatt(device) {
   char.addEventListener("characteristicvaluechanged", (e) => decodificaPacchetto(e.target.value));
   document.getElementById("connect-screen").style.display = "none";
   document.getElementById("app").style.display = "flex";
-  document.getElementById("stato-conn").innerText = "ANENG 9002 v3.4 • CONNESSO";
+  document.getElementById("stato-conn").innerText = "v3.5 • CONNESSO";
   ultimaFraseLetta = "";
   letturaPrecedente = null;
   lastRangeKey = "";
